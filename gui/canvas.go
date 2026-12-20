@@ -6,6 +6,10 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+type GUIElement interface {
+	Draw(x, y, width, height int32)
+}
+
 type SectionDirection int
 
 const (
@@ -14,23 +18,19 @@ const (
 )
 
 type Section struct {
-	ParentWidth     int32
-	ParentHeight    int32
 	InnerPadding    int32
 	BackgroundColor color.RGBA
 	Direction       SectionDirection
-	Children        []Button
+	Children        []GUIElement
 }
 
 func NewSection(
-	width, height, innerPadding int32,
+	innerPadding int32,
 	backgroundColor color.RGBA,
 	direction SectionDirection,
-	children []Button,
+	children []GUIElement,
 ) *Section {
 	return &Section{
-		ParentWidth:     width,
-		ParentHeight:    height,
 		InnerPadding:    innerPadding,
 		BackgroundColor: backgroundColor,
 		Direction:       direction,
@@ -39,23 +39,23 @@ func NewSection(
 }
 
 // TODO: add some way for Canvas to track generic children (e.g. buttons, sections, etc)
-func (s *Section) Draw(x, y float32) {
+func (s *Section) Draw(x, y, width, height int32) {
 	rl.DrawRectangle(
-		int32(x), int32(y),
-		s.ParentWidth, s.ParentHeight,
+		x, y,
+		width, height,
 		s.BackgroundColor,
 	)
 
-	totalAvailableHeight := s.ParentHeight - s.InnerPadding
-	totalAvailableWidth := s.ParentWidth - s.InnerPadding
+	totalAvailableHeight := height - s.InnerPadding
+	totalAvailableWidth := width - s.InnerPadding
 
 	if s.Direction == SectionDirectionVertical {
 		heightPerChild := float32(totalAvailableHeight) / float32(len(s.Children))
 
 		for idx, child := range s.Children {
 			child.Draw(
-				int32(x)+s.InnerPadding/2,
-				int32(y)+int32(idx*int(heightPerChild))+s.InnerPadding/2,
+				x+s.InnerPadding/2,
+				y+int32(idx*int(heightPerChild))+s.InnerPadding/2,
 				totalAvailableWidth,
 				int32(heightPerChild),
 			)
@@ -65,8 +65,8 @@ func (s *Section) Draw(x, y float32) {
 
 		for idx, child := range s.Children {
 			child.Draw(
-				int32(x)+int32(idx*int(widthPerChild))+s.InnerPadding/2,
-				int32(y)+s.InnerPadding/2,
+				x+int32(idx*int(widthPerChild))+s.InnerPadding/2,
+				y+s.InnerPadding/2,
 				int32(widthPerChild),
 				totalAvailableHeight,
 			)

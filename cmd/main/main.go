@@ -14,37 +14,47 @@ func main() {
 	defer rl.CloseWindow()
 
 	section := gui.NewSection(
-		int32(rl.GetScreenWidth()),
-		int32(rl.GetScreenHeight()),
 		20,
 		rl.DarkGray,
 		gui.SectionDirectionHorizontal,
-		[]gui.Button{
-			{
+		[]gui.GUIElement{
+			&gui.Button{
 				InnerPadding:    0,
 				BackgroundColor: rl.Blue,
 			},
-			{
+			&gui.Button{
 				InnerPadding:    0,
 				BackgroundColor: rl.Red,
 			},
-			{
-				InnerPadding:    0,
-				BackgroundColor: rl.Green,
-			},
+			gui.NewSection(
+				10,
+				rl.DarkGray,
+				gui.SectionDirectionVertical,
+				[]gui.GUIElement{
+					&gui.Button{
+						InnerPadding:    0,
+						BackgroundColor: rl.Blue,
+					},
+					&gui.Button{
+						InnerPadding:    0,
+						BackgroundColor: rl.Red,
+					},
+					&gui.Button{
+						InnerPadding:    0,
+						BackgroundColor: rl.Green,
+					},
+				},
+			),
 		},
 	)
 
 	fmt.Printf("%+v\n", section)
 
 	for !rl.WindowShouldClose() {
-		section.ParentWidth = int32(rl.GetScreenWidth())
-		section.ParentHeight = int32(rl.GetScreenHeight())
-
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
-		section.Draw(0, 0)
+		section.Draw(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()))
 
 		rl.EndDrawing()
 	}
