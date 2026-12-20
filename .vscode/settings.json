@@ -1,0 +1,4 @@
+{
+    "go.buildTags": "x11",
+    "editor.formatOnSave": true
+}
