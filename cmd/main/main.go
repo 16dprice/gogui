@@ -1,8 +1,6 @@
 package main
 
 import (
-	"fmt"
-
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"project2/gui"
@@ -13,11 +11,11 @@ func main() {
 	rl.InitWindow(800, 600, "Basic scene")
 	defer rl.CloseWindow()
 
-	section := gui.NewSection(
-		20,
-		rl.DarkGray,
-		gui.SectionDirectionHorizontal,
-		[]gui.GUIElement{
+	section := gui.Section{
+		InnerPadding:    20,
+		BackgroundColor: rl.DarkGray,
+		Direction:       gui.SectionDirectionHorizontal,
+		Children: []gui.GUIElement{
 			&gui.Button{
 				InnerPadding:    0,
 				BackgroundColor: rl.Blue,
@@ -26,11 +24,11 @@ func main() {
 				InnerPadding:    0,
 				BackgroundColor: rl.Red,
 			},
-			gui.NewSection(
-				10,
-				rl.DarkGray,
-				gui.SectionDirectionVertical,
-				[]gui.GUIElement{
+			&gui.Section{
+				InnerPadding:    10,
+				BackgroundColor: rl.DarkGray,
+				Direction:       gui.SectionDirectionVertical,
+				Children: []gui.GUIElement{
 					&gui.Button{
 						InnerPadding:    0,
 						BackgroundColor: rl.Blue,
@@ -44,11 +42,9 @@ func main() {
 						BackgroundColor: rl.Green,
 					},
 				},
-			),
+			},
 		},
-	)
-
-	fmt.Printf("%+v\n", section)
+	}
 
 	for !rl.WindowShouldClose() {
 		rl.BeginDrawing()

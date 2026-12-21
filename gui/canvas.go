@@ -24,21 +24,7 @@ type Section struct {
 	Children        []GUIElement
 }
 
-func NewSection(
-	innerPadding int32,
-	backgroundColor color.RGBA,
-	direction SectionDirection,
-	children []GUIElement,
-) *Section {
-	return &Section{
-		InnerPadding:    innerPadding,
-		BackgroundColor: backgroundColor,
-		Direction:       direction,
-		Children:        children,
-	}
-}
-
-// TODO: add some way for Canvas to track generic children (e.g. buttons, sections, etc)
+// TODO: add some way for Section to track generic children (e.g. buttons, sections, etc)
 func (s *Section) Draw(x, y, width, height int32) {
 	rl.DrawRectangle(
 		x, y,
@@ -72,7 +58,6 @@ func (s *Section) Draw(x, y, width, height int32) {
 			)
 		}
 	}
-
 }
 
 type Button struct {
