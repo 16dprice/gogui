@@ -8,6 +8,8 @@ import (
 
 func main() {
 	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagVsyncHint)
+	rl.SetTargetFPS(60)
+
 	rl.InitWindow(800, 600, "Basic scene")
 	defer rl.CloseWindow()
 
@@ -51,6 +53,8 @@ func main() {
 		rl.ClearBackground(rl.Black)
 
 		section.Draw(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()))
+
+		rl.DrawFPS(10, 10)
 
 		rl.EndDrawing()
 	}
