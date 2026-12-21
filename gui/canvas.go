@@ -60,6 +60,17 @@ func (s *Section) Draw(x, y, width, height int32) {
 	}
 }
 
+func isClicked(rec rl.Rectangle) bool {
+	mouse := rl.GetMousePosition()
+	if rl.CheckCollisionPointRec(mouse, rec) {
+		if rl.IsMouseButtonPressed(rl.MouseLeftButton) {
+			return true
+		}
+	}
+
+	return false
+}
+
 type Button struct {
 	InnerPadding    int32
 	BackgroundColor color.RGBA
@@ -71,10 +82,7 @@ func (b *Button) Draw(x, y, width, height int32) {
 	buttonRec := rl.NewRectangle(float32(x)+half, float32(y)+half, float32(width), float32(height))
 	rl.DrawRectangleRec(buttonRec, b.BackgroundColor)
 
-	mouse := rl.GetMousePosition()
-	if rl.CheckCollisionPointRec(mouse, buttonRec) {
-		if rl.IsMouseButtonPressed(rl.MouseLeftButton) {
-			b.OnClick(b)
-		}
+	if isClicked(buttonRec) {
+		b.OnClick(b)
 	}
 }
