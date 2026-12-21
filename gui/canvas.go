@@ -24,7 +24,6 @@ type Section struct {
 	Children        []GUIElement
 }
 
-// TODO: add some way for Section to track generic children (e.g. buttons, sections, etc)
 func (s *Section) Draw(x, y, width, height int32) {
 	rl.DrawRectangle(
 		x, y,
