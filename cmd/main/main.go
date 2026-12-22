@@ -19,11 +19,9 @@ func main() {
 		Direction:       gui.SectionDirectionHorizontal,
 		Children: []gui.GUIElement{
 			&gui.Button{
-				InnerPadding:    0,
 				BackgroundColor: rl.Blue,
 			},
 			&gui.Button{
-				InnerPadding:    0,
 				BackgroundColor: rl.Red,
 			},
 			&gui.Section{
@@ -32,15 +30,12 @@ func main() {
 				Direction:       gui.SectionDirectionVertical,
 				Children: []gui.GUIElement{
 					&gui.Button{
-						InnerPadding:    0,
 						BackgroundColor: rl.Blue,
 					},
 					&gui.Button{
-						InnerPadding:    0,
 						BackgroundColor: rl.Red,
 					},
 					&gui.Button{
-						InnerPadding:    0,
 						BackgroundColor: rl.Green,
 					},
 				},

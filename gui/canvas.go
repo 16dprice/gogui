@@ -1,7 +1,9 @@
 package gui
 
 import (
+	"fmt"
 	"image/color"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -31,16 +33,16 @@ func (s *Section) Draw(x, y, width, height int32) {
 		s.BackgroundColor,
 	)
 
-	totalAvailableHeight := height - s.InnerPadding
-	totalAvailableWidth := width - s.InnerPadding
+	totalAvailableHeight := height - 2*s.InnerPadding
+	totalAvailableWidth := width - 2*s.InnerPadding
 
 	if s.Direction == SectionDirectionVertical {
 		heightPerChild := float32(totalAvailableHeight) / float32(len(s.Children))
 
 		for idx, child := range s.Children {
 			child.Draw(
-				x+s.InnerPadding/2,
-				y+int32(idx*int(heightPerChild))+s.InnerPadding/2,
+				x+s.InnerPadding,
+				y+int32(idx*int(heightPerChild))+s.InnerPadding,
 				totalAvailableWidth,
 				int32(heightPerChild),
 			)
@@ -50,8 +52,8 @@ func (s *Section) Draw(x, y, width, height int32) {
 
 		for idx, child := range s.Children {
 			child.Draw(
-				x+int32(idx*int(widthPerChild))+s.InnerPadding/2,
-				y+s.InnerPadding/2,
+				x+int32(idx*int(widthPerChild))+s.InnerPadding,
+				y+s.InnerPadding,
 				int32(widthPerChild),
 				totalAvailableHeight,
 			)
@@ -71,17 +73,43 @@ func isClicked(rec rl.Rectangle) bool {
 }
 
 type Button struct {
-	InnerPadding    int32
 	BackgroundColor color.RGBA
 	OnClick         func(b *Button)
 }
 
 func (b *Button) Draw(x, y, width, height int32) {
-	half := float32(b.InnerPadding) / 2
-	buttonRec := rl.NewRectangle(float32(x)+half, float32(y)+half, float32(width), float32(height))
+	buttonRec := rl.NewRectangle(float32(x), float32(y), float32(width), float32(height))
 	rl.DrawRectangleRec(buttonRec, b.BackgroundColor)
 
 	if isClicked(buttonRec) {
 		b.OnClick(b)
 	}
+}
+
+type TextInput struct {
+	InnerPadding    int32
+	BackgroundColor color.RGBA
+	Text            string
+	FontSize        int32
+	TextColor       color.RGBA
+}
+
+func (ti *TextInput) Draw(x, y, width, height int32) {
+	textInputRec := rl.NewRectangle(float32(x), float32(y), float32(width), float32(height))
+	rl.DrawRectangleRec(textInputRec, ti.BackgroundColor)
+
+	rl.DrawText(
+		ti.Text,
+		x+ti.InnerPadding, y+ti.InnerPadding,
+		ti.FontSize, ti.TextColor,
+	)
+}
+
+func doThing(
+	text string,
+	fontSize int32,
+) {
+	splits := strings.SplitAfter(text, " ")
+	fmt.Printf("%v\n", splits)
+	rl.MeasureText(text, fontSize)
 }

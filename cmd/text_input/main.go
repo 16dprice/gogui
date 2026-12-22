@@ -13,24 +13,19 @@ func main() {
 	rl.InitWindow(800, 600, "text input scene")
 	defer rl.CloseWindow()
 
-	button := &gui.Button{
-		InnerPadding:    0,
-		BackgroundColor: rl.SkyBlue,
-		OnClick: func(b *gui.Button) {
-			switch b.BackgroundColor {
-			case rl.SkyBlue:
-				b.BackgroundColor = rl.Red
-			case rl.Red:
-				b.BackgroundColor = rl.SkyBlue
-			}
-		},
+	textInput := gui.TextInput{
+		InnerPadding:    5,
+		BackgroundColor: rl.White,
+		Text:            "FIRST TEXT   TEST WEEEEEEEEEE",
+		FontSize:        30,
+		TextColor:       rl.Red,
 	}
 
 	for !rl.WindowShouldClose() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
-		button.Draw(50, 50, 200, 100)
+		textInput.Draw(50, 50, 400, 100)
 
 		rl.DrawFPS(10, 10)
 
