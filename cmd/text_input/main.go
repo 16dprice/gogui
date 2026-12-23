@@ -16,16 +16,20 @@ func main() {
 	textInput := gui.TextInput{
 		InnerPadding:    5,
 		BackgroundColor: rl.White,
-		Text:            "FIRST TEXT   TEST WEEEEEEEEEE",
+		Text:            "FIRST TEXT",
 		FontSize:        30,
 		TextColor:       rl.Red,
 	}
 
 	for !rl.WindowShouldClose() {
+		rl.SetMouseCursor(rl.MouseCursorDefault)
+
+		textInput.Update()
+
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
-		textInput.Draw(50, 50, 400, 100)
+		textInput.Draw(50, 50, 600, 400)
 
 		rl.DrawFPS(10, 10)
 
