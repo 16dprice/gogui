@@ -10,7 +10,7 @@ func main() {
 	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagVsyncHint)
 	rl.SetTargetFPS(60)
 
-	rl.InitWindow(800, 600, "text input scene")
+	rl.InitWindow(800, 600, "Text Input Demo")
 	defer rl.CloseWindow()
 
 	textInput := gui.TextInput{
@@ -24,12 +24,12 @@ func main() {
 	for !rl.WindowShouldClose() {
 		rl.SetMouseCursor(rl.MouseCursorDefault)
 
-		textInput.Update()
+		textInput.Update(50, 50, 600, 400)
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
-		textInput.Draw(50, 50, 600, 400)
+		textInput.Draw()
 
 		rl.DrawFPS(10, 10)
 

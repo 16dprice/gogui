@@ -44,10 +44,12 @@ func main() {
 	}
 
 	for !rl.WindowShouldClose() {
+		section.Update(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()))
+
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
-		section.Draw(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()))
+		section.Draw()
 
 		rl.DrawFPS(10, 10)
 
