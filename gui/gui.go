@@ -16,7 +16,6 @@ var guiElementCheck []GUIElement = []GUIElement{
 	&BaseGUIElement{},
 	&Section{},
 	&Button{},
-	&TextInput{},
 	&Cell{},
 }
 

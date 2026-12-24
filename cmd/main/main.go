@@ -24,7 +24,7 @@ func main() {
 	cell := gui.Cell{
 		InnerPadding:    5,
 		BackgroundColor: theme.Base(),
-		Text:            "sample\ntext with a newline",
+		Text:            "",
 		Font:            font,
 		FontSize:        fontSize,
 		TextColor:       theme.Text(),

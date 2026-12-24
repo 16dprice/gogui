@@ -13,7 +13,7 @@ func main() {
 	rl.InitWindow(800, 600, "Text Input Demo")
 	defer rl.CloseWindow()
 
-	textInput := gui.TextInput{
+	cell := gui.Cell{
 		InnerPadding:    5,
 		BackgroundColor: rl.White,
 		Text:            "FIRST TEXT",
@@ -24,12 +24,12 @@ func main() {
 	for !rl.WindowShouldClose() {
 		rl.SetMouseCursor(rl.MouseCursorDefault)
 
-		textInput.Update(50, 50, 600, 400)
+		cell.Update(50, 50, 600, 400)
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
-		textInput.Draw()
+		cell.Draw()
 
 		rl.DrawFPS(10, 10)
 

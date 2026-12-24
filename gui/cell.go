@@ -25,9 +25,11 @@ type Cell struct {
 	currentTopLeftY int32
 	currentWidth    int32
 	currentHeight   int32
+	cursorCol       int32
+	cursorLine      int32
 }
 
-func (c *Cell) getDrawRec() rl.Rectangle {
+func (c *Cell) getInputRec() rl.Rectangle {
 	return rl.NewRectangle(
 		float32(c.currentTopLeftX),
 		float32(c.currentTopLeftY),
@@ -53,13 +55,13 @@ func (c *Cell) Update(
 	c.currentWidth = width
 	c.currentHeight = height
 
-	if isClicked(c.getDrawRec()) {
+	if isClicked(c.getInputRec()) {
 		c.isFocused = true
 	} else if isAnythingClicked() {
 		c.isFocused = false
 	}
 
-	if isMouseOverRec(c.getDrawRec()) {
+	if isMouseOverRec(c.getInputRec()) {
 		rl.SetMouseCursor(rl.MouseCursorIBeam)
 	}
 
@@ -68,83 +70,196 @@ func (c *Cell) Update(
 		for key > 0 {
 			if key >= 32 && key <= 125 {
 				c.Text += string(key)
+				c.cursorCol += 1
 			}
 			key = rl.GetCharPressed()
 		}
 
 		if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
 			if len(c.Text) > 0 {
+				lastChar := c.Text[len(c.Text)-1]
 				c.Text = c.Text[:len(c.Text)-1]
+
+				if lastChar == '\n' {
+					c.cursorLine -= 1
+					c.cursorCol = int32(len(strings.Split(c.Text, "\n")[c.cursorLine]))
+				} else {
+					c.cursorCol -= 1
+				}
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressedRepeat(rl.KeyEnter) {
 			c.Text += "\n"
+			c.cursorLine += 1
+			c.cursorCol = 0
 		}
 		if rl.IsKeyPressed(rl.KeyTab) || rl.IsKeyPressedRepeat(rl.KeyTab) {
 			c.Text += "\t"
+			c.cursorCol += 1
+		}
+
+		if rl.IsKeyPressed(rl.KeyLeft) || rl.IsKeyPressedRepeat(rl.KeyLeft) {
+			if c.cursorCol > 0 {
+				c.cursorCol -= 1
+			} else if c.cursorLine > 0 {
+				c.cursorLine -= 1
+				c.cursorCol = int32(len(strings.Split(c.Text, "\n")[c.cursorLine]))
+			}
+		}
+		if rl.IsKeyPressed(rl.KeyRight) || rl.IsKeyPressedRepeat(rl.KeyRight) {
+			lines := strings.Split(c.Text, "\n")
+			line := lines[c.cursorLine]
+			if c.cursorCol < int32(len(line)) {
+				c.cursorCol += 1
+			} else if c.cursorLine < int32(len(lines))-1 {
+				c.cursorLine += 1
+				c.cursorCol = 0
+			}
+		}
+		if rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressedRepeat(rl.KeyDown) {
+			lines := strings.Split(c.Text, "\n")
+			if c.cursorLine < int32(len(lines))-1 {
+				c.cursorLine += 1
+				c.cursorCol = 0
+			}
+		}
+		if rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressedRepeat(rl.KeyUp) {
+			if c.cursorLine > 0 {
+				c.cursorLine -= 1
+				c.cursorCol = 0
+			}
 		}
 	}
 }
 
 func (c *Cell) Draw() {
+	c.drawOutline()
+	c.drawInputRec()
+	c.drawText()
+}
+
+func (c *Cell) drawOutline() {
 	if c.Outlined {
 		rl.DrawRectangleRec(c.getOutlineRec(), c.OutlineColor)
 	}
+}
 
-	textInputRec := c.getDrawRec()
-	rl.DrawRectangleRec(textInputRec, c.BackgroundColor)
+func (c *Cell) drawInputRec() {
+	rl.DrawRectangleRec(c.getInputRec(), c.BackgroundColor)
+}
 
-	var lastHeightOffset int32 = c.InnerPadding
-	var heightOffset int32 = lastHeightOffset
-	var lastTextWidth int32 = 0
-	spacing := float32(c.FontSize) / 10
+func (c *Cell) drawText() {
+	var heightOffset int32 = c.InnerPadding
 
-	textLines := strings.SplitAfter(c.Text, "\n")
-	for i, textLine := range textLines {
-		candidates := wordWrapCandidates(textLine)
-		wordWrapLines := wordWrapLines(candidates, c.currentWidth-2*c.InnerPadding, c.Font, float32(c.FontSize), float32(spacing))
-
-		for i, l := range wordWrapLines {
-			textSize := rl.MeasureTextEx(
-				c.Font, l, float32(c.FontSize), spacing,
-			)
-
-			// don't render outside of text box
-			if int32(textSize.Y)+heightOffset > c.currentHeight {
-				break
-			}
-
-			rl.DrawTextEx(
-				c.Font,
-				l,
-				rl.Vector2{
-					X: float32(c.currentTopLeftX + c.InnerPadding),
-					Y: float32(c.currentTopLeftY + heightOffset), // heightOffset already has inner padding included on first pass
-				},
-				float32(c.FontSize),
-				spacing,
-				c.TextColor,
-			)
-
-			lastTextWidth = int32(textSize.X)
-			lastHeightOffset = heightOffset
-
-			if i != len(wordWrapLines)-1 {
-				heightOffset += c.FontSize
-			}
+	textLines := strings.Split(c.Text, "\n")
+	for i, t := range textLines {
+		var cursorCol *int32 = nil
+		if i == int(c.cursorLine) && c.isFocused {
+			cursorCol = &c.cursorCol
 		}
 
-		if i != len(textLines)-1 {
-			heightOffset += c.FontSize
-			lastHeightOffset = heightOffset
+		cellLine := cellLine{
+			text:           t,
+			font:           c.Font,
+			fontSize:       c.FontSize,
+			availableWidth: c.currentWidth - 2*c.InnerPadding,
+			x:              float32(c.currentTopLeftX + c.InnerPadding),
+			y:              float32(c.currentTopLeftY + heightOffset),
+			textColor:      c.TextColor,
+			cursorCol:      cursorCol,
+			cursorColor:    c.CursorColor,
+		}
+		cellLineDrawResult := cellLine.draw()
+		heightOffset += int32(cellLineDrawResult.drawnHeight)
+	}
+}
+
+type cellLine struct {
+	text           string // text is presumed to belong exactly to one line (e.g. no `\n` chars)
+	font           rl.Font
+	fontSize       int32
+	availableWidth int32
+	x              float32
+	y              float32
+	textColor      color.RGBA
+	cursorCol      *int32
+	cursorColor    color.RGBA
+}
+
+func (cl *cellLine) draw() struct {
+	drawnWidth  float32
+	drawnHeight float32
+} {
+	if len(cl.text) == 0 {
+		if cl.cursorCol != nil {
+			rl.DrawRectangle(
+				int32(cl.x), int32(cl.y),
+				2, cl.fontSize,
+				cl.cursorColor,
+			)
+		}
+		return struct {
+			drawnWidth  float32
+			drawnHeight float32
+		}{
+			drawnWidth:  0,
+			drawnHeight: float32(cl.fontSize),
 		}
 	}
 
-	if c.isFocused {
-		rl.DrawRectangle(
-			c.currentTopLeftX+c.InnerPadding+lastTextWidth+2, c.currentTopLeftY+lastHeightOffset,
-			2, c.FontSize,
-			c.CursorColor,
+	spacing := float32(cl.fontSize) / 10
+	var maxWidth float32 = 0
+	var totalHeight float32 = 0
+	var totalCharsRendered int = 0
+	var cursorRendered bool = false
+
+	candidates := wordWrapCandidates(cl.text)
+	wordWrapLines := wordWrapLines(candidates, cl.availableWidth, cl.font, float32(cl.fontSize), spacing)
+
+	for _, l := range wordWrapLines {
+		textSize := rl.MeasureTextEx(cl.font, l, float32(cl.fontSize), spacing)
+
+		rl.DrawTextEx(
+			cl.font,
+			l,
+			rl.Vector2{X: cl.x, Y: cl.y + totalHeight},
+			float32(cl.fontSize),
+			spacing,
+			cl.textColor,
 		)
+
+		if cl.cursorCol != nil && !cursorRendered {
+			totalCharsRendered += len(l)
+			if totalCharsRendered >= int(*cl.cursorCol) {
+				var cursorText string = ""
+
+				if int(*cl.cursorCol) > len(l) {
+					cursorText = l[:int(*cl.cursorCol)-(totalCharsRendered-len(l))]
+				} else {
+					cursorText = l[:int(*cl.cursorCol)]
+				}
+
+				textSize := rl.MeasureTextEx(cl.font, cursorText, float32(cl.fontSize), spacing)
+
+				rl.DrawRectangle(
+					int32(cl.x+textSize.X), int32(cl.y+totalHeight),
+					2, cl.fontSize,
+					cl.cursorColor,
+				)
+
+				cursorRendered = true
+			}
+		}
+
+		maxWidth = max(maxWidth, textSize.X)
+		totalHeight += textSize.Y
+	}
+
+	return struct {
+		drawnWidth  float32
+		drawnHeight float32
+	}{
+		drawnWidth:  maxWidth,
+		drawnHeight: totalHeight,
 	}
 }
