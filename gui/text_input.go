@@ -11,6 +11,7 @@ type TextInput struct {
 	InnerPadding    int32
 	BackgroundColor color.RGBA
 	Text            string
+	Font            rl.Font
 	FontSize        int32
 	TextColor       color.RGBA
 	CursorColor     color.RGBA
@@ -88,7 +89,7 @@ func (ti *TextInput) Draw() {
 		for i, l := range wordWrapLines {
 			spacing := float32(ti.FontSize) / 10
 			textSize := rl.MeasureTextEx(
-				rl.GetFontDefault(), l, float32(ti.FontSize), spacing,
+				ti.Font, l, float32(ti.FontSize), spacing,
 			)
 
 			// don't render outside of text box
@@ -96,10 +97,16 @@ func (ti *TextInput) Draw() {
 				break
 			}
 
-			rl.DrawText(
+			rl.DrawTextEx(
+				ti.Font,
 				l,
-				ti.currentTopLeftX+ti.InnerPadding, ti.currentTopLeftY+heightOffset, // heightOffset already has inner padding included on first pass
-				ti.FontSize, ti.TextColor,
+				rl.Vector2{
+					X: float32(ti.currentTopLeftX + ti.InnerPadding),
+					Y: float32(ti.currentTopLeftY + heightOffset), // heightOffset already has inner padding included on first pass
+				},
+				float32(ti.FontSize),
+				spacing,
+				ti.TextColor,
 			)
 
 			lastTextWidth = int32(textSize.X)

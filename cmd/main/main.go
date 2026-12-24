@@ -13,6 +13,12 @@ func main() {
 	rl.InitWindow(800, 600, "Basic scene")
 	defer rl.CloseWindow()
 
+	var fontSize int32 = 16
+	font := rl.LoadFontEx("assets/fonts/droid_sans_mono/DroidSansMono.ttf", fontSize, nil)
+	defer rl.UnloadFont(font)
+
+	rl.SetTextureFilter(font.Texture, rl.FilterPoint)
+
 	theme := gui.MochaCatppuccinTheme{}
 
 	section := gui.Section{
@@ -24,7 +30,8 @@ func main() {
 				InnerPadding:    5,
 				BackgroundColor: theme.Base(),
 				Text:            "",
-				FontSize:        20,
+				Font:            font,
+				FontSize:        fontSize,
 				TextColor:       theme.Text(),
 				CursorColor:     theme.Rosewater(),
 			},
