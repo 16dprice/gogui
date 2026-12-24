@@ -2,6 +2,7 @@ package gui
 
 import (
 	"image/color"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -12,6 +13,7 @@ type TextInput struct {
 	Text            string
 	FontSize        int32
 	TextColor       color.RGBA
+	CursorColor     color.RGBA
 
 	isFocused       bool
 	currentTopLeftX int32
@@ -61,6 +63,12 @@ func (ti *TextInput) Update(
 				ti.Text = ti.Text[:len(ti.Text)-1]
 			}
 		}
+		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressedRepeat(rl.KeyEnter) {
+			ti.Text += "\n"
+		}
+		if rl.IsKeyPressed(rl.KeyTab) || rl.IsKeyPressedRepeat(rl.KeyTab) {
+			ti.Text += "\t"
+		}
 	}
 }
 
@@ -68,40 +76,51 @@ func (ti *TextInput) Draw() {
 	textInputRec := ti.getDrawRec()
 	rl.DrawRectangleRec(textInputRec, ti.BackgroundColor)
 
-	candidates := wordWrapCandidates(ti.Text)
-	lines := wordWrapLines(candidates, ti.currentWidth-2*ti.InnerPadding, ti.FontSize)
-
-	heightOffset := ti.InnerPadding
-	var lastHeightOffset int32 = 0
+	var lastHeightOffset int32 = ti.InnerPadding
+	var heightOffset int32 = lastHeightOffset
 	var lastTextWidth int32 = 0
-	for _, l := range lines {
-		spacing := float32(ti.FontSize) / 10
-		textSize := rl.MeasureTextEx(
-			rl.GetFontDefault(), l, float32(ti.FontSize), spacing,
-		)
 
-		// don't render outside of text box
-		if int32(textSize.Y)+heightOffset > ti.currentHeight {
-			break
+	textLines := strings.SplitAfter(ti.Text, "\n")
+	for i, textLine := range textLines {
+		candidates := wordWrapCandidates(textLine)
+		wordWrapLines := wordWrapLines(candidates, ti.currentWidth-2*ti.InnerPadding, ti.FontSize)
+
+		for i, l := range wordWrapLines {
+			spacing := float32(ti.FontSize) / 10
+			textSize := rl.MeasureTextEx(
+				rl.GetFontDefault(), l, float32(ti.FontSize), spacing,
+			)
+
+			// don't render outside of text box
+			if int32(textSize.Y)+heightOffset > ti.currentHeight {
+				break
+			}
+
+			rl.DrawText(
+				l,
+				ti.currentTopLeftX+ti.InnerPadding, ti.currentTopLeftY+heightOffset, // heightOffset already has inner padding included on first pass
+				ti.FontSize, ti.TextColor,
+			)
+
+			lastTextWidth = int32(textSize.X)
+			lastHeightOffset = heightOffset
+
+			if i != len(wordWrapLines)-1 {
+				heightOffset += ti.FontSize
+			}
 		}
 
-		rl.DrawText(
-			l,
-			ti.currentTopLeftX+ti.InnerPadding, ti.currentTopLeftY+heightOffset, // heightOffset already has inner padding included on first pass
-			ti.FontSize, ti.TextColor,
-		)
-
-		lastTextWidth = int32(textSize.X)
-		lastHeightOffset = heightOffset
-
-		heightOffset += int32(textSize.Y)
+		if i != len(textLines)-1 {
+			heightOffset += ti.FontSize
+			lastHeightOffset = heightOffset
+		}
 	}
 
 	if ti.isFocused {
-		rl.DrawText(
-			"|",
-			ti.currentTopLeftX+ti.InnerPadding+lastTextWidth, ti.currentTopLeftY+lastHeightOffset,
-			ti.FontSize, rl.Black,
+		rl.DrawRectangle(
+			ti.currentTopLeftX+ti.InnerPadding+lastTextWidth+2, ti.currentTopLeftY+lastHeightOffset,
+			4, ti.FontSize,
+			ti.CursorColor,
 		)
 	}
 }

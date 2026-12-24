@@ -13,32 +13,20 @@ func main() {
 	rl.InitWindow(800, 600, "Basic scene")
 	defer rl.CloseWindow()
 
+	theme := gui.MochaCatppuccinTheme{}
+
 	section := gui.Section{
 		InnerPadding:    20,
-		BackgroundColor: rl.DarkGray,
-		Direction:       gui.SectionDirectionHorizontal,
+		BackgroundColor: theme.Mantle(),
+		Direction:       gui.SectionDirectionVertical,
 		Children: []gui.GUIElement{
-			&gui.Button{
-				BackgroundColor: rl.Blue,
-			},
-			&gui.Button{
-				BackgroundColor: rl.Red,
-			},
-			&gui.Section{
-				InnerPadding:    10,
-				BackgroundColor: rl.DarkGray,
-				Direction:       gui.SectionDirectionVertical,
-				Children: []gui.GUIElement{
-					&gui.Button{
-						BackgroundColor: rl.Blue,
-					},
-					&gui.Button{
-						BackgroundColor: rl.Red,
-					},
-					&gui.Button{
-						BackgroundColor: rl.Green,
-					},
-				},
+			&gui.TextInput{
+				InnerPadding:    5,
+				BackgroundColor: theme.Base(),
+				Text:            "",
+				FontSize:        20,
+				TextColor:       theme.Text(),
+				CursorColor:     theme.Rosewater(),
 			},
 		},
 	}
@@ -48,10 +36,8 @@ func main() {
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
-
 		section.Draw()
-
-		rl.DrawFPS(10, 10)
+		rl.DrawFPS(int32(rl.GetScreenWidth())-80, int32(rl.GetScreenHeight())-20)
 
 		rl.EndDrawing()
 	}
