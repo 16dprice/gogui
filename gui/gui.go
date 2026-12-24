@@ -13,6 +13,7 @@ import (
 //
 //lint:ignore U1000 compile-time-check-helper
 var guiElementCheck []GUIElement = []GUIElement{
+	&BaseGUIElement{},
 	&Section{},
 	&Button{},
 	&TextInput{},
@@ -23,6 +24,12 @@ type GUIElement interface {
 	Update(x, y, width, height int32)
 	Draw()
 }
+
+type BaseGUIElement struct{}
+
+func (g *BaseGUIElement) Update(x, y, width, height int32) {}
+
+func (g *BaseGUIElement) Draw() {}
 
 func isMouseOverRec(rec rl.Rectangle) bool {
 	mouse := rl.GetMousePosition()

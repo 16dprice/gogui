@@ -21,30 +21,23 @@ func main() {
 
 	theme := gui.MochaCatppuccinTheme{}
 
+	cell := gui.Cell{
+		InnerPadding:    5,
+		BackgroundColor: theme.Base(),
+		Text:            "sample\ntext with a newline",
+		Font:            font,
+		FontSize:        fontSize,
+		TextColor:       theme.Text(),
+		CursorColor:     theme.Rosewater(),
+		Outlined:        true,
+		OutlineColor:    theme.Lavender(),
+	}
+
 	section := gui.Section{
-		InnerPadding:    20,
+		InnerPadding:    10,
 		BackgroundColor: theme.Mantle(),
 		Direction:       gui.SectionDirectionVertical,
-		Children: []gui.GUIElement{
-			&gui.Cell{
-				InnerPadding:    5,
-				BackgroundColor: theme.Base(),
-				Text:            "",
-				Font:            font,
-				FontSize:        fontSize,
-				TextColor:       theme.Text(),
-				CursorColor:     theme.Rosewater(),
-			},
-			// &gui.TextInput{
-			// 	InnerPadding:    5,
-			// 	BackgroundColor: theme.Base(),
-			// 	Text:            "",
-			// 	Font:            font,
-			// 	FontSize:        fontSize,
-			// 	TextColor:       theme.Text(),
-			// 	CursorColor:     theme.Rosewater(),
-			// },
-		},
+		Children:        []gui.GUIElement{&cell},
 	}
 
 	for !rl.WindowShouldClose() {

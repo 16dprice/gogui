@@ -8,6 +8,8 @@ import (
 )
 
 type Cell struct {
+	BaseGUIElement
+
 	InnerPadding    int32
 	BackgroundColor color.RGBA
 	Text            string
@@ -15,6 +17,8 @@ type Cell struct {
 	FontSize        int32
 	TextColor       color.RGBA
 	CursorColor     color.RGBA
+	Outlined        bool
+	OutlineColor    color.RGBA
 
 	isFocused       bool
 	currentTopLeftX int32
@@ -29,6 +33,15 @@ func (c *Cell) getDrawRec() rl.Rectangle {
 		float32(c.currentTopLeftY),
 		float32(c.currentWidth),
 		float32(c.currentHeight),
+	)
+}
+
+func (c *Cell) getOutlineRec() rl.Rectangle {
+	return rl.NewRectangle(
+		float32(c.currentTopLeftX)-1,
+		float32(c.currentTopLeftY)-1,
+		float32(c.currentWidth)+2,
+		float32(c.currentHeight)+2,
 	)
 }
 
@@ -74,6 +87,10 @@ func (c *Cell) Update(
 }
 
 func (c *Cell) Draw() {
+	if c.Outlined {
+		rl.DrawRectangleRec(c.getOutlineRec(), c.OutlineColor)
+	}
+
 	textInputRec := c.getDrawRec()
 	rl.DrawRectangleRec(textInputRec, c.BackgroundColor)
 
@@ -126,7 +143,7 @@ func (c *Cell) Draw() {
 	if c.isFocused {
 		rl.DrawRectangle(
 			c.currentTopLeftX+c.InnerPadding+lastTextWidth+2, c.currentTopLeftY+lastHeightOffset,
-			4, c.FontSize,
+			2, c.FontSize,
 			c.CursorColor,
 		)
 	}

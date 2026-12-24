@@ -14,6 +14,8 @@ const (
 )
 
 type Section struct {
+	BaseGUIElement
+
 	InnerPadding    int32
 	BackgroundColor color.RGBA
 	Direction       SectionDirection

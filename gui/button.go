@@ -7,6 +7,8 @@ import (
 )
 
 type Button struct {
+	BaseGUIElement
+
 	BackgroundColor color.RGBA
 	OnClick         func(b *Button)
 

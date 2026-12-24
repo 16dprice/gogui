@@ -8,6 +8,8 @@ import (
 )
 
 type TextInput struct {
+	BaseGUIElement
+
 	InnerPadding    int32
 	BackgroundColor color.RGBA
 	Text            string
