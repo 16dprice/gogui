@@ -16,6 +16,7 @@ var guiElementCheck []GUIElement = []GUIElement{
 	&Section{},
 	&Button{},
 	&TextInput{},
+	&Cell{},
 }
 
 type GUIElement interface {
@@ -49,18 +50,20 @@ func isAnythingClicked() bool {
 func wordWrapLines(
 	candidates []string,
 	width int32,
-	fontSize int32,
+	font rl.Font,
+	fontSize float32,
+	spacing float32,
 ) []string {
 	lines := []string{""}
 	currentLineIdx := 0
 
 	for _, c := range candidates {
 		nextLine := lines[currentLineIdx] + c
-		nextLineWidth := rl.MeasureText(nextLine, fontSize)
+		nextLineWidth := rl.MeasureTextEx(font, nextLine, fontSize, spacing)
 
 		// If the line plus the candidate is longer than our allowed width, put it
 		// on a new line. Else, the current line gets updated with the candidate.
-		if nextLineWidth > width {
+		if nextLineWidth.X > float32(width) {
 			currentLineIdx += 1
 			lines = append(lines, c)
 		} else {

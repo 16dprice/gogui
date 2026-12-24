@@ -80,14 +80,14 @@ func (ti *TextInput) Draw() {
 	var lastHeightOffset int32 = ti.InnerPadding
 	var heightOffset int32 = lastHeightOffset
 	var lastTextWidth int32 = 0
+	spacing := float32(ti.FontSize) / 10
 
 	textLines := strings.SplitAfter(ti.Text, "\n")
 	for i, textLine := range textLines {
 		candidates := wordWrapCandidates(textLine)
-		wordWrapLines := wordWrapLines(candidates, ti.currentWidth-2*ti.InnerPadding, ti.FontSize)
+		wordWrapLines := wordWrapLines(candidates, ti.currentWidth-2*ti.InnerPadding, ti.Font, float32(ti.FontSize), float32(spacing))
 
 		for i, l := range wordWrapLines {
-			spacing := float32(ti.FontSize) / 10
 			textSize := rl.MeasureTextEx(
 				ti.Font, l, float32(ti.FontSize), spacing,
 			)

@@ -26,7 +26,7 @@ func main() {
 		BackgroundColor: theme.Mantle(),
 		Direction:       gui.SectionDirectionVertical,
 		Children: []gui.GUIElement{
-			&gui.TextInput{
+			&gui.Cell{
 				InnerPadding:    5,
 				BackgroundColor: theme.Base(),
 				Text:            "",
@@ -35,6 +35,15 @@ func main() {
 				TextColor:       theme.Text(),
 				CursorColor:     theme.Rosewater(),
 			},
+			// &gui.TextInput{
+			// 	InnerPadding:    5,
+			// 	BackgroundColor: theme.Base(),
+			// 	Text:            "",
+			// 	Font:            font,
+			// 	FontSize:        fontSize,
+			// 	TextColor:       theme.Text(),
+			// 	CursorColor:     theme.Rosewater(),
+			// },
 		},
 	}
 
