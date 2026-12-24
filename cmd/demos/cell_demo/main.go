@@ -13,13 +13,17 @@ func main() {
 	rl.InitWindow(800, 600, "Text Input Demo")
 	defer rl.CloseWindow()
 
-	cell := gui.Cell{
-		InnerPadding:    5,
-		BackgroundColor: rl.White,
-		Text:            "FIRST TEXT",
-		FontSize:        30,
-		TextColor:       rl.Red,
-	}
+	theme := gui.MochaCatppuccinTheme{}
+
+	cell := gui.NewCell(
+		5,
+		theme.Base(),
+		rl.GetFontDefault(),
+		30,
+		theme.Text(),
+		theme.Rosewater(),
+		theme.Lavender(),
+	)
 
 	for !rl.WindowShouldClose() {
 		rl.SetMouseCursor(rl.MouseCursorDefault)
@@ -27,7 +31,7 @@ func main() {
 		cell.Update(50, 50, 600, 400)
 
 		rl.BeginDrawing()
-		rl.ClearBackground(rl.Black)
+		rl.ClearBackground(theme.Mantle())
 
 		cell.Draw()
 

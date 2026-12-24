@@ -10,16 +10,16 @@ import (
 type Cell struct {
 	BaseGUIElement
 
-	InnerPadding    int32
-	BackgroundColor color.RGBA
-	Font            rl.Font
-	FontSize        int32
-	TextColor       color.RGBA
-	CursorColor     color.RGBA
-	Outlined        bool
-	OutlineColor    color.RGBA
+	innerPadding    int32
+	backgroundColor color.RGBA
+	font            rl.Font
+	fontSize        int32
+	textColor       color.RGBA
+	cursorColor     color.RGBA
+	outlineColor    color.RGBA
 
-	TextLines       []string
+	textLines []string
+
 	isFocused       bool
 	currentTopLeftX int32
 	currentTopLeftY int32
@@ -27,6 +27,28 @@ type Cell struct {
 	currentHeight   int32
 	cursorCol       int32
 	cursorLine      int32
+}
+
+func NewCell(
+	innerPadding int32,
+	backgroundColor color.RGBA,
+	font rl.Font,
+	fontSize int32,
+	textColor color.RGBA,
+	cursorColor color.RGBA,
+	outlineColor color.RGBA,
+) Cell {
+	return Cell{
+		innerPadding:    innerPadding,
+		backgroundColor: backgroundColor,
+		font:            font,
+		fontSize:        fontSize,
+		textColor:       textColor,
+		cursorColor:     cursorColor,
+		outlineColor:    outlineColor,
+
+		textLines: []string{""},
+	}
 }
 
 func (c *Cell) getInputRec() rl.Rectangle {
@@ -69,8 +91,8 @@ func (c *Cell) Update(
 		key := rl.GetCharPressed()
 		for key > 0 {
 			if key >= 32 && key <= 125 {
-				currentLine := c.TextLines[c.cursorLine]
-				c.TextLines[c.cursorLine] = currentLine[:c.cursorCol] + string(key) + currentLine[c.cursorCol:]
+				currentLine := c.textLines[c.cursorLine]
+				c.textLines[c.cursorLine] = currentLine[:c.cursorCol] + string(key) + currentLine[c.cursorCol:]
 
 				c.cursorCol += 1
 			}
@@ -78,30 +100,30 @@ func (c *Cell) Update(
 		}
 
 		if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
-			currentLine := c.TextLines[c.cursorLine]
+			currentLine := c.textLines[c.cursorLine]
 			if len(currentLine) == 0 {
-				if len(c.TextLines) > 1 {
-					c.TextLines = slices.Delete(c.TextLines, int(c.cursorLine), int(c.cursorLine+1))
+				if len(c.textLines) > 1 {
+					c.textLines = slices.Delete(c.textLines, int(c.cursorLine), int(c.cursorLine+1))
 					c.cursorLine = max(0, c.cursorLine-1)
-					c.cursorCol = int32(len(c.TextLines[c.cursorLine]))
+					c.cursorCol = int32(len(c.textLines[c.cursorLine]))
 				}
 			} else {
-				c.TextLines[c.cursorLine] = currentLine[:c.cursorCol-1] + currentLine[c.cursorCol:]
+				c.textLines[c.cursorLine] = currentLine[:c.cursorCol-1] + currentLine[c.cursorCol:]
 				c.cursorCol -= 1
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressedRepeat(rl.KeyEnter) {
-			currentLine := c.TextLines[c.cursorLine]
+			currentLine := c.textLines[c.cursorLine]
 
-			c.TextLines[c.cursorLine] = currentLine[:c.cursorCol]
-			c.TextLines = slices.Insert(c.TextLines, int(c.cursorLine)+1, currentLine[c.cursorCol:])
+			c.textLines[c.cursorLine] = currentLine[:c.cursorCol]
+			c.textLines = slices.Insert(c.textLines, int(c.cursorLine)+1, currentLine[c.cursorCol:])
 
 			c.cursorLine += 1
 			c.cursorCol = 0
 		}
 		if rl.IsKeyPressed(rl.KeyTab) || rl.IsKeyPressedRepeat(rl.KeyTab) {
-			currentLine := c.TextLines[c.cursorLine]
-			c.TextLines[c.cursorLine] = currentLine[:c.cursorCol] + "\t" + currentLine[c.cursorCol:]
+			currentLine := c.textLines[c.cursorLine]
+			c.textLines[c.cursorLine] = currentLine[:c.cursorCol] + "\t" + currentLine[c.cursorCol:]
 
 			c.cursorCol += 1
 		}
@@ -111,29 +133,36 @@ func (c *Cell) Update(
 				c.cursorCol -= 1
 			} else if c.cursorLine > 0 {
 				c.cursorLine -= 1
-				c.cursorCol = int32(len(c.TextLines[c.cursorLine]))
+				c.cursorCol = int32(len(c.textLines[c.cursorLine]))
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyRight) || rl.IsKeyPressedRepeat(rl.KeyRight) {
-			currentLine := c.TextLines[c.cursorLine]
+			currentLine := c.textLines[c.cursorLine]
 			if c.cursorCol < int32(len(currentLine)) {
 				c.cursorCol += 1
-			} else if c.cursorLine < int32(len(c.TextLines))-1 {
+			} else if c.cursorLine < int32(len(c.textLines))-1 {
 				c.cursorLine += 1
 				c.cursorCol = 0
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressedRepeat(rl.KeyDown) {
-			if c.cursorLine < int32(len(c.TextLines))-1 {
+			if c.cursorLine < int32(len(c.textLines))-1 {
 				c.cursorLine += 1
-				c.cursorCol = min(c.cursorCol, int32(len(c.TextLines[c.cursorLine])))
+				c.cursorCol = min(c.cursorCol, int32(len(c.textLines[c.cursorLine])))
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressedRepeat(rl.KeyUp) {
 			if c.cursorLine > 0 {
 				c.cursorLine -= 1
-				c.cursorCol = min(c.cursorCol, int32(len(c.TextLines[c.cursorLine])))
+				c.cursorCol = min(c.cursorCol, int32(len(c.textLines[c.cursorLine])))
 			}
+		}
+
+		if rl.IsKeyPressed(rl.KeyEnd) || rl.IsKeyPressedRepeat(rl.KeyEnd) {
+			c.cursorCol = int32(len(c.textLines[c.cursorLine]))
+		}
+		if rl.IsKeyPressed(rl.KeyHome) || rl.IsKeyPressedRepeat(rl.KeyHome) {
+			c.cursorCol = 0
 		}
 	}
 }
@@ -145,19 +174,17 @@ func (c *Cell) Draw() {
 }
 
 func (c *Cell) drawOutline() {
-	if c.Outlined {
-		rl.DrawRectangleRec(c.getOutlineRec(), c.OutlineColor)
-	}
+	rl.DrawRectangleRec(c.getOutlineRec(), c.outlineColor)
 }
 
 func (c *Cell) drawInputRec() {
-	rl.DrawRectangleRec(c.getInputRec(), c.BackgroundColor)
+	rl.DrawRectangleRec(c.getInputRec(), c.backgroundColor)
 }
 
 func (c *Cell) drawText() {
-	var heightOffset int32 = c.InnerPadding
+	var heightOffset int32 = c.innerPadding
 
-	for i, t := range c.TextLines {
+	for i, t := range c.textLines {
 		var cursorCol *int32 = nil
 		if i == int(c.cursorLine) && c.isFocused {
 			cursorCol = &c.cursorCol
@@ -165,14 +192,14 @@ func (c *Cell) drawText() {
 
 		cellLine := cellLine{
 			text:           t,
-			font:           c.Font,
-			fontSize:       c.FontSize,
-			availableWidth: c.currentWidth - 2*c.InnerPadding,
-			x:              float32(c.currentTopLeftX + c.InnerPadding),
+			font:           c.font,
+			fontSize:       c.fontSize,
+			availableWidth: c.currentWidth - 2*c.innerPadding,
+			x:              float32(c.currentTopLeftX + c.innerPadding),
 			y:              float32(c.currentTopLeftY + heightOffset),
-			textColor:      c.TextColor,
+			textColor:      c.textColor,
 			cursorCol:      cursorCol,
-			cursorColor:    c.CursorColor,
+			cursorColor:    c.cursorColor,
 		}
 		cellLineDrawResult := cellLine.draw()
 		heightOffset += int32(cellLineDrawResult.drawnHeight)

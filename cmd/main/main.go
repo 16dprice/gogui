@@ -21,17 +21,15 @@ func main() {
 
 	theme := gui.MochaCatppuccinTheme{}
 
-	cell := gui.Cell{
-		InnerPadding:    5,
-		BackgroundColor: theme.Base(),
-		Font:            font,
-		FontSize:        fontSize,
-		TextColor:       theme.Text(),
-		CursorColor:     theme.Rosewater(),
-		Outlined:        true,
-		OutlineColor:    theme.Lavender(),
-		TextLines:       []string{""}, // TODO: this should be private and handled with a `NewCell` function
-	}
+	cell := gui.NewCell(
+		5,
+		theme.Base(),
+		font,
+		fontSize,
+		theme.Text(),
+		theme.Rosewater(),
+		theme.Lavender(),
+	)
 
 	section := gui.Section{
 		InnerPadding:    10,
