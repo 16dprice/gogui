@@ -24,13 +24,13 @@ func main() {
 	cell := gui.Cell{
 		InnerPadding:    5,
 		BackgroundColor: theme.Base(),
-		Text:            "",
 		Font:            font,
 		FontSize:        fontSize,
 		TextColor:       theme.Text(),
 		CursorColor:     theme.Rosewater(),
 		Outlined:        true,
 		OutlineColor:    theme.Lavender(),
+		TextLines:       []string{""}, // TODO: this should be private and handled with a `NewCell` function
 	}
 
 	section := gui.Section{

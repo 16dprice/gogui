@@ -2,7 +2,7 @@ package gui
 
 import (
 	"image/color"
-	"strings"
+	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -12,7 +12,6 @@ type Cell struct {
 
 	InnerPadding    int32
 	BackgroundColor color.RGBA
-	Text            string
 	Font            rl.Font
 	FontSize        int32
 	TextColor       color.RGBA
@@ -20,6 +19,7 @@ type Cell struct {
 	Outlined        bool
 	OutlineColor    color.RGBA
 
+	TextLines       []string
 	isFocused       bool
 	currentTopLeftX int32
 	currentTopLeftY int32
@@ -69,32 +69,40 @@ func (c *Cell) Update(
 		key := rl.GetCharPressed()
 		for key > 0 {
 			if key >= 32 && key <= 125 {
-				c.Text += string(key)
+				currentLine := c.TextLines[c.cursorLine]
+				c.TextLines[c.cursorLine] = currentLine[:c.cursorCol] + string(key) + currentLine[c.cursorCol:]
+
 				c.cursorCol += 1
 			}
 			key = rl.GetCharPressed()
 		}
 
 		if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
-			if len(c.Text) > 0 {
-				lastChar := c.Text[len(c.Text)-1]
-				c.Text = c.Text[:len(c.Text)-1]
-
-				if lastChar == '\n' {
-					c.cursorLine -= 1
-					c.cursorCol = int32(len(strings.Split(c.Text, "\n")[c.cursorLine]))
-				} else {
-					c.cursorCol -= 1
+			currentLine := c.TextLines[c.cursorLine]
+			if len(currentLine) == 0 {
+				if len(c.TextLines) > 1 {
+					c.TextLines = slices.Delete(c.TextLines, int(c.cursorLine), int(c.cursorLine+1))
+					c.cursorLine = max(0, c.cursorLine-1)
+					c.cursorCol = int32(len(c.TextLines[c.cursorLine]))
 				}
+			} else {
+				c.TextLines[c.cursorLine] = currentLine[:c.cursorCol-1] + currentLine[c.cursorCol:]
+				c.cursorCol -= 1
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressedRepeat(rl.KeyEnter) {
-			c.Text += "\n"
+			currentLine := c.TextLines[c.cursorLine]
+
+			c.TextLines[c.cursorLine] = currentLine[:c.cursorCol]
+			c.TextLines = slices.Insert(c.TextLines, int(c.cursorLine)+1, currentLine[c.cursorCol:])
+
 			c.cursorLine += 1
 			c.cursorCol = 0
 		}
 		if rl.IsKeyPressed(rl.KeyTab) || rl.IsKeyPressedRepeat(rl.KeyTab) {
-			c.Text += "\t"
+			currentLine := c.TextLines[c.cursorLine]
+			c.TextLines[c.cursorLine] = currentLine[:c.cursorCol] + "\t" + currentLine[c.cursorCol:]
+
 			c.cursorCol += 1
 		}
 
@@ -103,30 +111,28 @@ func (c *Cell) Update(
 				c.cursorCol -= 1
 			} else if c.cursorLine > 0 {
 				c.cursorLine -= 1
-				c.cursorCol = int32(len(strings.Split(c.Text, "\n")[c.cursorLine]))
+				c.cursorCol = int32(len(c.TextLines[c.cursorLine]))
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyRight) || rl.IsKeyPressedRepeat(rl.KeyRight) {
-			lines := strings.Split(c.Text, "\n")
-			line := lines[c.cursorLine]
-			if c.cursorCol < int32(len(line)) {
+			currentLine := c.TextLines[c.cursorLine]
+			if c.cursorCol < int32(len(currentLine)) {
 				c.cursorCol += 1
-			} else if c.cursorLine < int32(len(lines))-1 {
+			} else if c.cursorLine < int32(len(c.TextLines))-1 {
 				c.cursorLine += 1
 				c.cursorCol = 0
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressedRepeat(rl.KeyDown) {
-			lines := strings.Split(c.Text, "\n")
-			if c.cursorLine < int32(len(lines))-1 {
+			if c.cursorLine < int32(len(c.TextLines))-1 {
 				c.cursorLine += 1
-				c.cursorCol = 0
+				c.cursorCol = min(c.cursorCol, int32(len(c.TextLines[c.cursorLine])))
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressedRepeat(rl.KeyUp) {
 			if c.cursorLine > 0 {
 				c.cursorLine -= 1
-				c.cursorCol = 0
+				c.cursorCol = min(c.cursorCol, int32(len(c.TextLines[c.cursorLine])))
 			}
 		}
 	}
@@ -151,8 +157,7 @@ func (c *Cell) drawInputRec() {
 func (c *Cell) drawText() {
 	var heightOffset int32 = c.InnerPadding
 
-	textLines := strings.Split(c.Text, "\n")
-	for i, t := range textLines {
+	for i, t := range c.TextLines {
 		var cursorCol *int32 = nil
 		if i == int(c.cursorLine) && c.isFocused {
 			cursorCol = &c.cursorCol
