@@ -1,7 +1,7 @@
 package gui
 
 import (
-	"image/color"
+	"project2/internal/gui/theme"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -16,10 +16,9 @@ const (
 type Section struct {
 	BaseGUIElement
 
-	InnerPadding    int32
-	BackgroundColor color.RGBA
-	Direction       SectionDirection
-	Children        []GUIElement
+	InnerPadding int32
+	Direction    SectionDirection
+	Children     []GUIElement
 
 	currentTopLeftX int32
 	currentTopLeftY int32
@@ -67,7 +66,7 @@ func (s *Section) Draw() {
 	rl.DrawRectangle(
 		s.currentTopLeftX, s.currentTopLeftY,
 		s.currentWidth, s.currentHeight,
-		s.BackgroundColor,
+		theme.GetGlobalTheme().SecondaryPane0,
 	)
 
 	for _, c := range s.Children {

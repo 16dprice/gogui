@@ -1,9 +1,12 @@
-package gui
+package theme
 
 import "image/color"
 
 // https://catppuccin.com/palette/
 
+// TODO: this doesn't need to be an interface
+// make it a struct like the theme struct is
+// and just have functions that return specific themes
 type CatppuccinTheme interface {
 	Rosewater() color.RGBA
 	Flamingo() color.RGBA

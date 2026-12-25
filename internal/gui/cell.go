@@ -3,6 +3,7 @@ package gui
 import (
 	"image/color"
 
+	"project2/internal/gui/theme"
 	"project2/internal/lang"
 	"slices"
 	"strings"
@@ -13,13 +14,9 @@ import (
 type Cell struct {
 	BaseGUIElement
 
-	innerPadding    int32
-	backgroundColor color.RGBA
-	font            rl.Font
-	fontSize        int32
-	textColor       color.RGBA
-	cursorColor     color.RGBA
-	outlineColor    color.RGBA
+	innerPadding int32
+	font         rl.Font
+	fontSize     int32
 
 	textLines []string
 
@@ -36,21 +33,13 @@ type Cell struct {
 
 func NewCell(
 	innerPadding int32,
-	backgroundColor color.RGBA,
 	font rl.Font,
 	fontSize int32,
-	textColor color.RGBA,
-	cursorColor color.RGBA,
-	outlineColor color.RGBA,
 ) Cell {
 	return Cell{
-		innerPadding:    innerPadding,
-		backgroundColor: backgroundColor,
-		font:            font,
-		fontSize:        fontSize,
-		textColor:       textColor,
-		cursorColor:     cursorColor,
-		outlineColor:    outlineColor,
+		innerPadding: innerPadding,
+		font:         font,
+		fontSize:     fontSize,
 
 		textLines: []string{""},
 	}
@@ -207,11 +196,11 @@ func (c *Cell) Draw() {
 }
 
 func (c *Cell) drawOutline() {
-	rl.DrawRectangleRec(c.getOutlineRec(), c.outlineColor)
+	rl.DrawRectangleRec(c.getOutlineRec(), theme.GetGlobalTheme().Surface0)
 }
 
 func (c *Cell) drawInputRec() {
-	rl.DrawRectangleRec(c.getInputRec(), c.backgroundColor)
+	rl.DrawRectangleRec(c.getInputRec(), theme.GetGlobalTheme().BackgroundPane)
 }
 
 func (c *Cell) drawText() {
@@ -237,9 +226,7 @@ func (c *Cell) drawText() {
 			availableWidth: c.currentWidth - 2*c.innerPadding,
 			x:              float32(c.currentTopLeftX + c.innerPadding),
 			y:              float32(c.currentTopLeftY + heightOffset),
-			textColor:      c.textColor,
 			cursorCol:      cursorCol,
-			cursorColor:    c.cursorColor,
 			lineLexemes:    lineLexemes,
 		}
 		cellLineDrawResult := cellLine.draw()
@@ -254,9 +241,7 @@ type cellLine struct {
 	availableWidth int32
 	x              float32
 	y              float32
-	textColor      color.RGBA
 	cursorCol      *int32
-	cursorColor    color.RGBA
 	lineLexemes    []lang.Lexeme
 }
 
@@ -268,7 +253,7 @@ func (cl *cellLine) draw() struct {
 			rl.DrawRectangle(
 				int32(cl.x), int32(cl.y),
 				2, cl.fontSize,
-				cl.cursorColor,
+				theme.GetGlobalTheme().Cursor,
 			)
 		}
 		return struct{ drawnHeight float32 }{drawnHeight: float32(cl.fontSize)}
@@ -309,7 +294,7 @@ func (cl *cellLine) draw() struct {
 				rl.DrawRectangle(
 					int32(cl.x+textSize.X), int32(cl.y+totalHeight),
 					2, cl.fontSize,
-					cl.cursorColor,
+					theme.GetGlobalTheme().Cursor,
 				)
 
 				cursorRendered = true
@@ -344,18 +329,17 @@ func (cl *cellLine) drawTextWithLexemeStyles(
 			}
 		}
 
-		// TODO: gross
-		theme := MochaCatppuccinTheme{}
+		globalTheme := theme.GetGlobalTheme()
 		var runeColor color.RGBA
 		switch runeLexemeType {
 		case lang.LexemeNumber:
-			runeColor = theme.Text()
+			runeColor = globalTheme.Constants
 		case lang.LexemeIdentifier:
-			runeColor = theme.Text()
+			runeColor = globalTheme.BodyCopy
 		case lang.LexemeAnd:
-			runeColor = theme.Mauve()
+			runeColor = globalTheme.Keyword
 		default:
-			runeColor = rl.Red
+			runeColor = globalTheme.Error
 		}
 
 		rl.DrawTextEx(

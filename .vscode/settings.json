@@ -1,5 +1,5 @@
 {
     "go.buildTags": "x11",
     "editor.formatOnSave": true,
-    "window.zoomPerWindow": true
+    "markdown-preview-enhanced.previewTheme": "one-dark.css"
 }

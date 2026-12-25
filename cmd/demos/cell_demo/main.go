@@ -2,6 +2,7 @@ package main
 
 import (
 	"project2/internal/gui"
+	"project2/internal/gui/theme"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -13,17 +14,9 @@ func main() {
 	rl.InitWindow(800, 600, "Text Input Demo")
 	defer rl.CloseWindow()
 
-	theme := gui.MochaCatppuccinTheme{}
+	theme.SetGlobalTheme(theme.FromCatppuccinTheme(&theme.MochaCatppuccinTheme{}))
 
-	cell := gui.NewCell(
-		5,
-		theme.Base(),
-		rl.GetFontDefault(),
-		30,
-		theme.Text(),
-		theme.Rosewater(),
-		theme.Lavender(),
-	)
+	cell := gui.NewCell(5, rl.GetFontDefault(), 30)
 
 	for !rl.WindowShouldClose() {
 		rl.SetMouseCursor(rl.MouseCursorDefault)
@@ -31,7 +24,7 @@ func main() {
 		cell.Update(50, 50, 600, 400)
 
 		rl.BeginDrawing()
-		rl.ClearBackground(theme.Mantle())
+		rl.ClearBackground(theme.GetGlobalTheme().BackgroundPane)
 
 		cell.Draw()
 

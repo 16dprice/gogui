@@ -14,9 +14,8 @@ func main() {
 	defer rl.CloseWindow()
 
 	section := gui.Section{
-		InnerPadding:    20,
-		BackgroundColor: rl.DarkGray,
-		Direction:       gui.SectionDirectionHorizontal,
+		InnerPadding: 20,
+		Direction:    gui.SectionDirectionHorizontal,
 		Children: []gui.GUIElement{
 			&gui.Button{
 				BackgroundColor: rl.Blue,
@@ -25,9 +24,8 @@ func main() {
 				BackgroundColor: rl.Red,
 			},
 			&gui.Section{
-				InnerPadding:    10,
-				BackgroundColor: rl.DarkGray,
-				Direction:       gui.SectionDirectionVertical,
+				InnerPadding: 10,
+				Direction:    gui.SectionDirectionVertical,
 				Children: []gui.GUIElement{
 					&gui.Button{
 						BackgroundColor: rl.Blue,

@@ -4,6 +4,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"project2/internal/gui"
+	"project2/internal/gui/theme"
 )
 
 func main() {
@@ -19,23 +20,14 @@ func main() {
 
 	rl.SetTextureFilter(font.Texture, rl.FilterPoint)
 
-	theme := gui.MochaCatppuccinTheme{}
+	theme.SetGlobalTheme(theme.FromCatppuccinTheme(&theme.MochaCatppuccinTheme{}))
 
-	cell := gui.NewCell(
-		5,
-		theme.Base(),
-		font,
-		fontSize,
-		theme.Text(),
-		theme.Rosewater(),
-		theme.Lavender(),
-	)
+	cell := gui.NewCell(5, font, fontSize)
 
 	section := gui.Section{
-		InnerPadding:    10,
-		BackgroundColor: theme.Mantle(),
-		Direction:       gui.SectionDirectionVertical,
-		Children:        []gui.GUIElement{&cell},
+		InnerPadding: 10,
+		Direction:    gui.SectionDirectionVertical,
+		Children:     []gui.GUIElement{&cell},
 	}
 
 	for !rl.WindowShouldClose() {
@@ -43,7 +35,7 @@ func main() {
 		section.Update(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()))
 
 		rl.BeginDrawing()
-		rl.ClearBackground(rl.Black)
+		rl.ClearBackground(theme.GetGlobalTheme().BackgroundPane)
 		section.Draw()
 		rl.DrawFPS(int32(rl.GetScreenWidth())-80, int32(rl.GetScreenHeight())-20)
 
