@@ -2,7 +2,10 @@ package gui
 
 import (
 	"image/color"
+
+	"project2/internal/lang"
 	"slices"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -27,6 +30,8 @@ type Cell struct {
 	currentHeight   int32
 	cursorCol       int32
 	cursorLine      int32
+
+	textLinesLexemes []lang.Lexeme
 }
 
 func NewCell(
@@ -67,6 +72,21 @@ func (c *Cell) getOutlineRec() rl.Rectangle {
 		float32(c.currentWidth)+2,
 		float32(c.currentHeight)+2,
 	)
+}
+
+func (c *Cell) getTextLinesLexemes() []lang.Lexeme {
+	source := strings.Join(c.textLines, "\n")
+	lexer := lang.NewLexer(&source)
+	lexemes := []lang.Lexeme{}
+
+	for {
+		lexeme := lexer.NextLexeme()
+		lexemes = append(lexemes, lexeme)
+
+		if lexeme.LexemeType == lang.LexemeEOF {
+			return lexemes
+		}
+	}
 }
 
 func (c *Cell) Update(
@@ -176,6 +196,8 @@ func (c *Cell) Update(
 			c.cursorCol = 0
 		}
 	}
+
+	c.textLinesLexemes = c.getTextLinesLexemes()
 }
 
 func (c *Cell) Draw() {
@@ -195,10 +217,17 @@ func (c *Cell) drawInputRec() {
 func (c *Cell) drawText() {
 	var heightOffset int32 = c.innerPadding
 
-	for i, t := range c.textLines {
+	for currentLineIdx, t := range c.textLines {
 		var cursorCol *int32 = nil
-		if i == int(c.cursorLine) && c.isFocused {
+		if currentLineIdx == int(c.cursorLine) && c.isFocused {
 			cursorCol = &c.cursorCol
+		}
+
+		lineLexemes := []lang.Lexeme{}
+		for _, l := range c.textLinesLexemes {
+			if l.Line == currentLineIdx {
+				lineLexemes = append(lineLexemes, l)
+			}
 		}
 
 		cellLine := cellLine{
@@ -211,6 +240,7 @@ func (c *Cell) drawText() {
 			textColor:      c.textColor,
 			cursorCol:      cursorCol,
 			cursorColor:    c.cursorColor,
+			lineLexemes:    lineLexemes,
 		}
 		cellLineDrawResult := cellLine.draw()
 		heightOffset += int32(cellLineDrawResult.drawnHeight)
@@ -227,10 +257,10 @@ type cellLine struct {
 	textColor      color.RGBA
 	cursorCol      *int32
 	cursorColor    color.RGBA
+	lineLexemes    []lang.Lexeme
 }
 
 func (cl *cellLine) draw() struct {
-	drawnWidth  float32
 	drawnHeight float32
 } {
 	if len(cl.text) == 0 {
@@ -241,17 +271,10 @@ func (cl *cellLine) draw() struct {
 				cl.cursorColor,
 			)
 		}
-		return struct {
-			drawnWidth  float32
-			drawnHeight float32
-		}{
-			drawnWidth:  0,
-			drawnHeight: float32(cl.fontSize),
-		}
+		return struct{ drawnHeight float32 }{drawnHeight: float32(cl.fontSize)}
 	}
 
 	spacing := float32(cl.fontSize) / 10
-	var maxWidth float32 = 0
 	var totalHeight float32 = 0
 	var totalCharsRendered int = 0
 	var cursorRendered bool = false
@@ -260,15 +283,14 @@ func (cl *cellLine) draw() struct {
 	wordWrapLines := wordWrapLines(candidates, cl.availableWidth, cl.font, float32(cl.fontSize), spacing)
 
 	for _, l := range wordWrapLines {
+		// technically the function that actually draws the text should probably decide what
+		// the text size is, but this works for now
 		textSize := rl.MeasureTextEx(cl.font, l, float32(cl.fontSize), spacing)
 
-		rl.DrawTextEx(
-			cl.font,
+		cl.drawTextWithLexemeStyles(
 			l,
 			rl.Vector2{X: cl.x, Y: cl.y + totalHeight},
-			float32(cl.fontSize),
 			spacing,
-			cl.textColor,
 		)
 
 		if cl.cursorCol != nil && !cursorRendered {
@@ -294,15 +316,60 @@ func (cl *cellLine) draw() struct {
 			}
 		}
 
-		maxWidth = max(maxWidth, textSize.X)
 		totalHeight += textSize.Y
 	}
 
-	return struct {
-		drawnWidth  float32
-		drawnHeight float32
-	}{
-		drawnWidth:  maxWidth,
-		drawnHeight: totalHeight,
+	return struct{ drawnHeight float32 }{drawnHeight: totalHeight}
+}
+
+// useful text drawing reference https://www.raylib.com/examples/text/loader.html?name=text_inline_styling
+func (cl *cellLine) drawTextWithLexemeStyles(
+	text string, position rl.Vector2, spacing float32,
+) {
+	scaleFactor := cl.fontSize / cl.font.BaseSize
+	var textWidth float32 = 0
+	for i, r := range text {
+		glyphInfo := rl.GetGlyphInfo(cl.font, r)
+		var increaseX float32 = 0
+		if glyphInfo.AdvanceX == 0 {
+			increaseX = cl.font.Recs.Width*float32(scaleFactor) + spacing
+		} else {
+			increaseX = float32(glyphInfo.AdvanceX*scaleFactor) + spacing
+		}
+
+		runeLexemeType := lang.LexemeError
+		for _, l := range cl.lineLexemes {
+			if i >= l.StartPosInLine && i < l.EndPosInLine {
+				runeLexemeType = l.LexemeType
+			}
+		}
+
+		// TODO: gross
+		theme := MochaCatppuccinTheme{}
+		var runeColor color.RGBA
+		switch runeLexemeType {
+		case lang.LexemeNumber:
+			runeColor = theme.Text()
+		case lang.LexemeIdentifier:
+			runeColor = theme.Text()
+		case lang.LexemeAnd:
+			runeColor = theme.Mauve()
+		default:
+			runeColor = rl.Red
+		}
+
+		rl.DrawTextEx(
+			cl.font,
+			string(r),
+			rl.Vector2{
+				X: position.X + textWidth,
+				Y: position.Y,
+			},
+			float32(cl.fontSize),
+			spacing,
+			runeColor,
+		)
+
+		textWidth += increaseX
 	}
 }

@@ -1,26 +1,23 @@
 package main
 
-import "fmt"
-
-type Speaker interface {
-	Speak() string
-	Greet() string
-}
-
-type BaseSpeaker struct{}
-
-func (BaseSpeaker) Speak() string { return "..." }
-func (BaseSpeaker) Greet() string { return "hi!" }
-
-type Dog struct {
-	BaseSpeaker
-}
-
-func (Dog) Speak() string { return "woof" }
+import (
+	"fmt"
+	"project2/internal/lang"
+)
 
 func main() {
-	d := Dog{}
+	source := "5\n2 1\n12\nabc12 aaa"
 
-	fmt.Printf("%s\n", d.Greet())
-	fmt.Printf("%s\n", d.Speak())
+	lexer := lang.NewLexer(&source)
+	nextLexeme := lexer.NextLexeme()
+	lexemes := []lang.Lexeme{nextLexeme}
+
+	for nextLexeme.LexemeType != lang.LexemeEOF {
+		nextLexeme = lexer.NextLexeme()
+		lexemes = append(lexemes, nextLexeme)
+	}
+
+	for _, l := range lexemes {
+		fmt.Printf("%s: %s\n", l.LexemeType, source[l.StartPos:l.EndPos])
+	}
 }

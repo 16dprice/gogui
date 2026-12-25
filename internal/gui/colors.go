@@ -2,6 +2,8 @@ package gui
 
 import "image/color"
 
+// https://catppuccin.com/palette/
+
 type CatppuccinTheme interface {
 	Rosewater() color.RGBA
 	Flamingo() color.RGBA
