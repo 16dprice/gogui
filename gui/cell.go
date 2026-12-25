@@ -100,16 +100,27 @@ func (c *Cell) Update(
 		}
 
 		if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
-			currentLine := c.textLines[c.cursorLine]
-			if len(currentLine) == 0 {
-				if len(c.textLines) > 1 {
+			if c.cursorCol == 0 {
+				if c.cursorLine > 0 {
+					previousLine := c.textLines[c.cursorLine-1]
+					c.textLines[c.cursorLine-1] += c.textLines[c.cursorLine]
 					c.textLines = slices.Delete(c.textLines, int(c.cursorLine), int(c.cursorLine+1))
-					c.cursorLine = max(0, c.cursorLine-1)
-					c.cursorCol = int32(len(c.textLines[c.cursorLine]))
+
+					c.cursorCol = int32(len(previousLine))
+					c.cursorLine -= 1
 				}
 			} else {
-				c.textLines[c.cursorLine] = currentLine[:c.cursorCol-1] + currentLine[c.cursorCol:]
-				c.cursorCol -= 1
+				currentLine := c.textLines[c.cursorLine]
+				if len(currentLine) == 0 {
+					if len(c.textLines) > 1 {
+						c.textLines = slices.Delete(c.textLines, int(c.cursorLine), int(c.cursorLine+1))
+						c.cursorLine = max(0, c.cursorLine-1)
+						c.cursorCol = int32(len(c.textLines[c.cursorLine]))
+					}
+				} else {
+					c.textLines[c.cursorLine] = currentLine[:c.cursorCol-1] + currentLine[c.cursorCol:]
+					c.cursorCol -= 1
+				}
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressedRepeat(rl.KeyEnter) {

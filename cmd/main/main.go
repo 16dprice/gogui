@@ -39,6 +39,7 @@ func main() {
 	}
 
 	for !rl.WindowShouldClose() {
+		rl.SetMouseCursor(rl.MouseCursorDefault)
 		section.Update(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()))
 
 		rl.BeginDrawing()
