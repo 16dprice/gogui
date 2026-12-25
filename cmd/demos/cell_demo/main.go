@@ -7,6 +7,10 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+// TODO: the text in this demo doesn't render quite right ever since
+// I started rendering text one rune at a time in the cell. Probably
+// something wrong with the width calculation with the default font
+// since the custom font I test with seems fine.
 func main() {
 	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagVsyncHint)
 	rl.SetTargetFPS(60)
