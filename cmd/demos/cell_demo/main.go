@@ -1,7 +1,7 @@
 package main
 
 import (
-	"project2/gui"
+	"project2/internal/gui"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
