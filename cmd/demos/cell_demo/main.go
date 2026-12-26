@@ -18,7 +18,7 @@ func main() {
 	rl.InitWindow(800, 600, "Text Input Demo")
 	defer rl.CloseWindow()
 
-	theme.SetGlobalTheme(theme.FromCatppuccinTheme(&theme.MochaCatppuccinTheme{}))
+	theme.SetGlobalTheme(theme.FromCatppuccinTheme(theme.NewMochaCatppuccinTheme()))
 
 	cell := gui.NewCell(5, rl.GetFontDefault(), 30)
 

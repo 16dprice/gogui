@@ -20,7 +20,7 @@ func main() {
 
 	rl.SetTextureFilter(font.Texture, rl.FilterPoint)
 
-	theme.SetGlobalTheme(theme.FromCatppuccinTheme(&theme.MochaCatppuccinTheme{}))
+	theme.SetGlobalTheme(theme.FromCatppuccinTheme(theme.NewMochaCatppuccinTheme()))
 
 	cell := gui.NewCell(5, font, fontSize)
 
