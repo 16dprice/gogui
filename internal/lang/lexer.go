@@ -13,22 +13,35 @@ const (
 
 	LexemeAnd LexemeType = 2
 
-	LexemeEOF   LexemeType = 3
-	LexemeError LexemeType = 4
+	LexemePlus         LexemeType = 3
+	LexemeDash         LexemeType = 4
+	LexemeForwardSlash LexemeType = 5
+	LexemeStar         LexemeType = 6
+
+	LexemeEOF   LexemeType = 7
+	LexemeError LexemeType = 8
 )
 
 func (lt LexemeType) String() string {
 	switch lt {
 	case LexemeNumber:
-		return "(LT)Number\t"
+		return "(LT)Number\t\t\t"
 	case LexemeIdentifier:
-		return "(LT)Identifier\t"
+		return "(LT)Identifier\t\t"
 	case LexemeAnd:
-		return "(LT)And\t\t"
+		return "(LT)And\t\t\t\t"
+	case LexemePlus:
+		return "(LT)Plus\t\t\t"
+	case LexemeDash:
+		return "(LT)Dash\t\t\t"
+	case LexemeForwardSlash:
+		return "(LT)ForwardSlash\t"
+	case LexemeStar:
+		return "(LT)Star\t\t\t"
 	case LexemeEOF:
-		return "(LT)EOF\t\t"
+		return "(LT)EOF\t\t\t\t"
 	case LexemeError:
-		return "(LT)Error\t"
+		return "(LT)Error\t\t\t"
 	default:
 		panic(fmt.Sprintf("Missing lexeme string for %d", lt))
 	}

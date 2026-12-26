@@ -6,7 +6,7 @@ import (
 )
 
 func main() {
-	source := "5\n2 1\n12\nabc12 aaa"
+	source := "5*2+1/4-2"
 
 	lexer := lang.NewLexer(&source)
 	nextLexeme := lexer.NextLexeme()
