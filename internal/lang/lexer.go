@@ -25,23 +25,23 @@ const (
 func (lt LexemeType) String() string {
 	switch lt {
 	case LexemeNumber:
-		return "(LT)Number\t\t\t"
+		return "(LT)Number\t\t"
 	case LexemeIdentifier:
 		return "(LT)Identifier\t\t"
 	case LexemeAnd:
-		return "(LT)And\t\t\t\t"
+		return "(LT)And\t\t\t"
 	case LexemePlus:
-		return "(LT)Plus\t\t\t"
+		return "(LT)Plus\t\t"
 	case LexemeDash:
-		return "(LT)Dash\t\t\t"
+		return "(LT)Dash\t\t"
 	case LexemeForwardSlash:
 		return "(LT)ForwardSlash\t"
 	case LexemeStar:
-		return "(LT)Star\t\t\t"
+		return "(LT)Star\t\t"
 	case LexemeEOF:
-		return "(LT)EOF\t\t\t\t"
+		return "(LT)EOF\t\t\t"
 	case LexemeError:
-		return "(LT)Error\t\t\t"
+		return "(LT)Error\t\t"
 	default:
 		panic(fmt.Sprintf("Missing lexeme string for %d", lt))
 	}
@@ -49,6 +49,7 @@ func (lt LexemeType) String() string {
 
 type Lexeme struct {
 	LexemeType     LexemeType
+	Text           string
 	Line           int
 	StartPosInLine int
 	EndPosInLine   int
@@ -99,8 +100,18 @@ func (l *Lexer) NextLexeme() Lexeme {
 		return l.number()
 	}
 
-	// TODO eventually this should just be exhaustive and return an error token
-	return l.makeLexeme(LexemeError)
+	switch r {
+	case '+':
+		return l.makeLexeme(LexemeStar)
+	case '-':
+		return l.makeLexeme(LexemeDash)
+	case '*':
+		return l.makeLexeme(LexemeStar)
+	case '/':
+		return l.makeLexeme(LexemeForwardSlash)
+	default:
+		return l.makeLexeme(LexemeError)
+	}
 }
 
 func (l *Lexer) isAtEnd() bool {
@@ -167,6 +178,7 @@ func (l *Lexer) makeLexeme(lexemeType LexemeType) Lexeme {
 
 	return Lexeme{
 		LexemeType:     lexemeType,
+		Text:           (*l.source)[l.startPos:l.curPos],
 		Line:           l.line,
 		StartPosInLine: startPosInLine,
 		EndPosInLine:   endPosInLine,

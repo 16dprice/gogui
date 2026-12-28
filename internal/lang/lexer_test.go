@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const tabWidth = 4
+const tabWidth = 8
 
 func visualWidthWithTab(s string, tabWidth int) int {
 	col := 0

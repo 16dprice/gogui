@@ -1,0 +1,61 @@
+package lang
+
+import "fmt"
+
+type Expr interface{}
+
+func Accept[T any](e Expr, v Visitor[T]) T {
+	switch exprType := e.(type) {
+	case Binary:
+		return v.VisitBinaryExpr(exprType)
+	case Grouping:
+		return v.VisitGroupingExpr(exprType)
+	case Literal:
+		return v.VisitLiteralExpr(exprType)
+	case Unary:
+		return v.VisitUnaryExpr(exprType)
+	default:
+		panic(fmt.Sprintf("Missing case for expression `%+v`", e))
+	}
+}
+
+// This is used as a way to compile-time check that a given type listed in this
+// array is actually an Expr. That is, if you create a new struct that you
+// want to make sure is type-compatible as an Expr, you can add it to this
+// and the compiler will enforce that the struct actually is an Expr.
+//
+//lint:ignore U1000 compile-time-check-helper
+var exprCheck []Expr = []Expr{
+	&Binary{},
+	&Grouping{},
+	&Literal{},
+	&Unary{},
+}
+
+type Binary struct {
+	Left     Expr
+	Operator Lexeme
+	Right    Expr
+}
+
+type Grouping struct {
+	Expression Expr
+}
+
+type Value = float32
+
+type Literal struct {
+	Value Value
+}
+
+type Unary struct {
+	Operator Lexeme
+	Right    Expr
+}
+
+type Visitor[T any] interface {
+	VisitBinaryExpr(expr Binary) T
+	VisitGroupingExpr(expr Grouping) T
+	VisitLiteralExpr(expr Literal) T
+	VisitUnaryExpr(expr Unary) T
+}
