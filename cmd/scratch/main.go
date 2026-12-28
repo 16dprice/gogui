@@ -63,4 +63,8 @@ func main() {
 	printer := ASTPrinter{}
 	res := lang.Accept(expression, printer)
 	fmt.Printf("%s\n", res)
+
+	interpreter := lang.NewInterpreter()
+	value := interpreter.Interpret(expression)
+	fmt.Printf("%v\n", value)
 }
