@@ -7,6 +7,8 @@ import (
 
 type LexemeType int
 
+// TODO: add other operators from new parser stuff
+// like double equals and whatnot
 const (
 	LexemeNumber     LexemeType = iota
 	LexemeIdentifier LexemeType = 1
@@ -102,7 +104,7 @@ func (l *Lexer) NextLexeme() Lexeme {
 
 	switch r {
 	case '+':
-		return l.makeLexeme(LexemeStar)
+		return l.makeLexeme(LexemePlus)
 	case '-':
 		return l.makeLexeme(LexemeDash)
 	case '*':
