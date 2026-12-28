@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"fmt"
 	"image/color"
 
 	"project2/internal/gui/theme"
@@ -28,7 +29,8 @@ type Cell struct {
 	cursorCol       int32
 	cursorLine      int32
 
-	textLinesLexemes []lang.Lexeme
+	textLinesLexemes         []lang.Lexeme
+	lastCellEvaluationResult *lang.Value
 }
 
 func NewCell(
@@ -50,7 +52,27 @@ func (c *Cell) getInputRec() rl.Rectangle {
 		float32(c.currentTopLeftX),
 		float32(c.currentTopLeftY),
 		float32(c.currentWidth),
-		float32(c.currentHeight),
+		float32(c.currentHeight/2),
+	)
+}
+
+const inputOutputDividerHeight float32 = 4.0
+
+func (c *Cell) getInputOutputDivider() rl.Rectangle {
+	return rl.NewRectangle(
+		float32(c.currentTopLeftX),
+		float32(c.currentTopLeftY)+float32(c.currentHeight/2),
+		float32(c.currentWidth),
+		inputOutputDividerHeight,
+	)
+}
+
+func (c *Cell) getOutputRec() rl.Rectangle {
+	return rl.NewRectangle(
+		float32(c.currentTopLeftX),
+		float32(c.currentTopLeftY)+float32(c.currentHeight/2)+inputOutputDividerHeight,
+		float32(c.currentWidth),
+		float32(c.currentHeight)-float32(c.currentHeight/2)-inputOutputDividerHeight,
 	)
 }
 
@@ -133,13 +155,17 @@ func (c *Cell) Update(
 			}
 		}
 		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressedRepeat(rl.KeyEnter) {
-			currentLine := c.textLines[c.cursorLine]
+			if rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift) {
+				c.evaluateCell()
+			} else {
+				currentLine := c.textLines[c.cursorLine]
 
-			c.textLines[c.cursorLine] = currentLine[:c.cursorCol]
-			c.textLines = slices.Insert(c.textLines, int(c.cursorLine)+1, currentLine[c.cursorCol:])
+				c.textLines[c.cursorLine] = currentLine[:c.cursorCol]
+				c.textLines = slices.Insert(c.textLines, int(c.cursorLine)+1, currentLine[c.cursorCol:])
 
-			c.cursorLine += 1
-			c.cursorCol = 0
+				c.cursorLine += 1
+				c.cursorCol = 0
+			}
 		}
 		if rl.IsKeyPressed(rl.KeyTab) || rl.IsKeyPressedRepeat(rl.KeyTab) {
 			currentLine := c.textLines[c.cursorLine]
@@ -189,10 +215,21 @@ func (c *Cell) Update(
 	c.textLinesLexemes = c.getTextLinesLexemes()
 }
 
+func (c *Cell) evaluateCell() {
+	parser := lang.NewParser(c.getTextLinesLexemes())
+	expression := parser.Parse()
+
+	interpreter := lang.NewInterpreter()
+	value := interpreter.Interpret(expression)
+	c.lastCellEvaluationResult = &value
+}
+
 func (c *Cell) Draw() {
 	c.drawOutline()
 	c.drawInputRec()
 	c.drawText()
+	c.drawInputOutputDividerRec()
+	c.drawOutputRec()
 }
 
 func (c *Cell) drawOutline() {
@@ -232,6 +269,30 @@ func (c *Cell) drawText() {
 		cellLineDrawResult := cellLine.draw()
 		heightOffset += int32(cellLineDrawResult.drawnHeight)
 	}
+}
+
+func (c *Cell) drawInputOutputDividerRec() {
+	rl.DrawRectangleRec(c.getInputOutputDivider(), theme.GetGlobalTheme().Surface0)
+}
+
+func (c *Cell) drawOutputRec() {
+	rl.DrawRectangleRec(c.getOutputRec(), theme.GetGlobalTheme().BackgroundPane)
+
+	if c.lastCellEvaluationResult == nil {
+		return
+	}
+
+	rl.DrawTextEx(
+		c.font,
+		fmt.Sprintf("%v", *c.lastCellEvaluationResult),
+		rl.Vector2{
+			X: float32(c.currentTopLeftX) + float32(c.innerPadding),
+			Y: float32(c.currentTopLeftY) + float32(c.currentHeight/2) + inputOutputDividerHeight + float32(c.innerPadding),
+		},
+		float32(c.fontSize),
+		float32(c.fontSize)/10,
+		theme.GetGlobalTheme().BodyCopy,
+	)
 }
 
 type cellLine struct {
