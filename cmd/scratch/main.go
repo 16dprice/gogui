@@ -7,7 +7,7 @@ import (
 
 func main() {
 	// source := "(5*2+1/(4-2)>=5+2-(1/5))==true"
-	source := "\"asv\" != \"aba\""
+	source := "\"asv\" != \"aba\";"
 
 	lexer := lang.NewLexer(&source)
 	nextLexeme := lexer.NextLexeme()
@@ -19,7 +19,7 @@ func main() {
 	}
 
 	for _, l := range lexemes {
-		fmt.Printf("%s: %s\n", l.LexemeType, source[l.StartPos:l.EndPos])
+		fmt.Printf("%s: %s\n", l.LexemeType.DebugString(), source[l.StartPos:l.EndPos])
 	}
 
 	parser := lang.NewParser(lexemes)

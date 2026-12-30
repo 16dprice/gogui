@@ -62,7 +62,10 @@ func (p *parser) Parse() Expr {
 }
 
 func (p *parser) expression() Expr {
-	return p.equality()
+	e := p.equality()
+	p.consume(LexemeSemicolon)
+
+	return e
 }
 
 func (p *parser) equality() Expr {
@@ -172,6 +175,6 @@ func (p *parser) primary() Expr {
 
 func (p *parser) consume(lt LexemeType) {
 	if !p.match(lt) {
-		panic(fmt.Sprintf("didn't find %s where expected", lt))
+		panic(fmt.Sprintf("didn't find `%s` where expected", lt))
 	}
 }
