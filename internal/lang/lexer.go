@@ -7,21 +7,34 @@ import (
 
 type LexemeType int
 
-// TODO: add other operators from new parser stuff
-// like double equals and whatnot
 const (
 	LexemeNumber     LexemeType = iota
 	LexemeIdentifier LexemeType = 1
 
 	LexemeAnd LexemeType = 2
+	LexemeOr  LexemeType = 3
 
-	LexemePlus         LexemeType = 3
-	LexemeDash         LexemeType = 4
-	LexemeForwardSlash LexemeType = 5
-	LexemeStar         LexemeType = 6
+	LexemePlus         LexemeType = 4
+	LexemeDash         LexemeType = 5
+	LexemeForwardSlash LexemeType = 6
+	LexemeStar         LexemeType = 7
 
-	LexemeEOF   LexemeType = 7
-	LexemeError LexemeType = 8
+	LexemeFalse              LexemeType = 8
+	LexemeTrue               LexemeType = 9
+	LexemeNil                LexemeType = 10
+	LexemeEqual              LexemeType = 11
+	LexemeEqualEqual         LexemeType = 12
+	LexemeBang               LexemeType = 13
+	LexemeBangEqual          LexemeType = 14
+	LexemeGreaterThanOrEqual LexemeType = 15
+	LexemeGreaterThan        LexemeType = 16
+	LexemeLessThanOrEqual    LexemeType = 17
+	LexemeLessThan           LexemeType = 18
+	LexemeLeftParen          LexemeType = 19
+	LexemeRightParen         LexemeType = 20
+
+	LexemeEOF   LexemeType = 21
+	LexemeError LexemeType = 22
 )
 
 func (lt LexemeType) String() string {
@@ -32,6 +45,8 @@ func (lt LexemeType) String() string {
 		return "(LT)Identifier\t\t"
 	case LexemeAnd:
 		return "(LT)And\t\t\t"
+	case LexemeOr:
+		return "(LT)Or\t\t\t"
 	case LexemePlus:
 		return "(LT)Plus\t\t"
 	case LexemeDash:
@@ -40,6 +55,32 @@ func (lt LexemeType) String() string {
 		return "(LT)ForwardSlash\t"
 	case LexemeStar:
 		return "(LT)Star\t\t"
+	case LexemeFalse:
+		return "(LT)False\t\t"
+	case LexemeTrue:
+		return "(LT)True\t\t"
+	case LexemeNil:
+		return "(LT)Nil\t\t\t"
+	case LexemeEqual:
+		return "(LT)Equal\t\t"
+	case LexemeEqualEqual:
+		return "(LT)EqualEqual\t\t"
+	case LexemeBang:
+		return "(LT)Bang\t\t"
+	case LexemeBangEqual:
+		return "(LT)BangEqual\t\t"
+	case LexemeGreaterThanOrEqual:
+		return "(LT)GreaterThanOrEqual\t"
+	case LexemeGreaterThan:
+		return "(LT)GreaterThan\t\t"
+	case LexemeLessThanOrEqual:
+		return "(LT)LessThanOrEqual\t"
+	case LexemeLessThan:
+		return "(LT)LessThan\t\t"
+	case LexemeLeftParen:
+		return "(LT)LeftParen\t\t"
+	case LexemeRightParen:
+		return "(LT)RightParen\t\t"
 	case LexemeEOF:
 		return "(LT)EOF\t\t\t"
 	case LexemeError:
@@ -111,6 +152,34 @@ func (l *Lexer) NextLexeme() Lexeme {
 		return l.makeLexeme(LexemeStar)
 	case '/':
 		return l.makeLexeme(LexemeForwardSlash)
+	case '=':
+		if l.matchRune('=') {
+			return l.makeLexeme(LexemeEqualEqual)
+		} else {
+			return l.makeLexeme(LexemeEqual)
+		}
+	case '(':
+		return l.makeLexeme(LexemeLeftParen)
+	case ')':
+		return l.makeLexeme(LexemeRightParen)
+	case '!':
+		if l.matchRune('=') {
+			return l.makeLexeme(LexemeBangEqual)
+		} else {
+			return l.makeLexeme(LexemeBang)
+		}
+	case '>':
+		if l.matchRune('=') {
+			return l.makeLexeme(LexemeGreaterThanOrEqual)
+		} else {
+			return l.makeLexeme(LexemeGreaterThan)
+		}
+	case '<':
+		if l.matchRune('=') {
+			return l.makeLexeme(LexemeLessThanOrEqual)
+		} else {
+			return l.makeLexeme(LexemeLessThan)
+		}
 	default:
 		return l.makeLexeme(LexemeError)
 	}
@@ -118,6 +187,18 @@ func (l *Lexer) NextLexeme() Lexeme {
 
 func (l *Lexer) isAtEnd() bool {
 	return l.curPos == len(*l.source)
+}
+
+func (l *Lexer) matchRune(r rune) bool {
+	if l.isAtEnd() {
+		return false
+	}
+	if l.peek() != r {
+		return false
+	}
+
+	l.curPos += 1
+	return true
 }
 
 func (l *Lexer) peek() rune {
@@ -202,9 +283,21 @@ func (l *Lexer) getLexemeText() string {
 }
 
 func (l *Lexer) identifierType() LexemeType {
-	if l.getLexemeText() == "and" {
+	text := l.getLexemeText()
+
+	switch text {
+	case "true":
+		return LexemeTrue
+	case "false":
+		return LexemeFalse
+	case "nil":
+		return LexemeNil
+	case "and":
 		return LexemeAnd
+	case "or":
+		return LexemeOr
 	}
+
 	return LexemeIdentifier
 }
 

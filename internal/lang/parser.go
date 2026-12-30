@@ -1,6 +1,9 @@
 package lang
 
-import "strconv"
+import (
+	"fmt"
+	"strconv"
+)
 
 type parser struct {
 	lexemes []Lexeme
@@ -66,7 +69,7 @@ func (p *parser) expression() Expr {
 func (p *parser) equality() Expr {
 	expr := p.comparison()
 
-	for p.match(LexemeAnd) { // TODO: this should be double_equal and bang_equal
+	for p.match(LexemeEqualEqual, LexemeBangEqual) {
 		operator := p.previous()
 		right := p.comparison()
 		expr = Binary{
@@ -82,7 +85,7 @@ func (p *parser) equality() Expr {
 func (p *parser) comparison() Expr {
 	expr := p.term()
 
-	for p.match(LexemeAnd) { // TODO: this should be >, >=, <, <=
+	for p.match(LexemeGreaterThanOrEqual, LexemeGreaterThan, LexemeLessThanOrEqual, LexemeLessThan) {
 		operator := p.previous()
 		right := p.term()
 		expr = Binary{
@@ -110,6 +113,7 @@ func (p *parser) term() Expr {
 
 	return expr
 }
+
 func (p *parser) factor() Expr {
 	expr := p.unary()
 
@@ -125,8 +129,9 @@ func (p *parser) factor() Expr {
 
 	return expr
 }
+
 func (p *parser) unary() Expr {
-	if p.match(LexemeDash) { // TODO: this should also have bang
+	if p.match(LexemeDash, LexemeBang) {
 		operator := p.previous()
 		right := p.unary()
 		return Unary{
@@ -137,27 +142,34 @@ func (p *parser) unary() Expr {
 
 	return p.primary()
 }
+
 func (p *parser) primary() Expr {
-	if p.match(LexemeAnd) { // TODO: `false`
-		return Literal{Value: 123}
+	if p.match(LexemeFalse) {
+		return Literal{Value: Bool(false)}
 	}
-	if p.match(LexemeAnd) { // TODO: `true`
-		return Literal{Value: 123}
+	if p.match(LexemeTrue) {
+		return Literal{Value: Bool(true)}
 	}
-	if p.match(LexemeAnd) { // TODO: `nil`
-		return Literal{Value: 123}
+	if p.match(LexemeNil) {
+		return Literal{Value: Nil{}}
 	}
 
 	if p.match(LexemeNumber) {
 		val, _ := strconv.ParseFloat(p.previous().Text, 32)
-		return Literal{Value: float32(val)}
+		return Literal{Value: Number(val)}
 	}
 
-	if p.match(LexemeAnd) { // TODO: left paren
+	if p.match(LexemeLeftParen) {
 		expr := p.expression()
-		// TODO: consume right paren and report error if it's not there
+		p.consume(LexemeRightParen)
 		return Grouping{Expression: expr}
 	}
 
-	panic("oh no")
+	panic("unreachable code")
+}
+
+func (p *parser) consume(lt LexemeType) {
+	if !p.match(lt) {
+		panic(fmt.Sprintf("didn't find %s where expected", lt))
+	}
 }

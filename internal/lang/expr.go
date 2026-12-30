@@ -42,7 +42,24 @@ type Grouping struct {
 	Expression Expr
 }
 
-type Value = float32
+type Value interface{ isValue() }
+
+type Number float32
+type Bool bool
+type Nil struct{}
+
+func (Number) isValue() {}
+func (Bool) isValue()   {}
+
+func (Nil) isValue()       {}
+func (Nil) String() string { return "nil" }
+
+//lint:ignore U1000 compile-time-check-helper
+var valCheck []Value = []Value{
+	Number(0),
+	Bool(true),
+	Nil{},
+}
 
 type Literal struct {
 	Value Value
