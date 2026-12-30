@@ -34,11 +34,69 @@ const (
 	LexemeLeftParen          LexemeType = 20
 	LexemeRightParen         LexemeType = 21
 
-	LexemeEOF   LexemeType = 22
-	LexemeError LexemeType = 23
+	LexemeSemicolon LexemeType = 22
+	LexemeEOF       LexemeType = 23
+	LexemeError     LexemeType = 24
 )
 
 func (lt LexemeType) String() string {
+	switch lt {
+	case LexemeNumber:
+		return "(LT)Number"
+	case LexemeIdentifier:
+		return "(LT)Identifier"
+	case LexemeString:
+		return "(LT)String"
+	case LexemeAnd:
+		return "(LT)And"
+	case LexemeOr:
+		return "(LT)Or"
+	case LexemePlus:
+		return "(LT)Plus"
+	case LexemeDash:
+		return "(LT)Dash"
+	case LexemeForwardSlash:
+		return "(LT)ForwardSlash"
+	case LexemeStar:
+		return "(LT)Star"
+	case LexemeFalse:
+		return "(LT)False"
+	case LexemeTrue:
+		return "(LT)True"
+	case LexemeNil:
+		return "(LT)Nil"
+	case LexemeEqual:
+		return "(LT)Equal"
+	case LexemeEqualEqual:
+		return "(LT)EqualEqual"
+	case LexemeBang:
+		return "(LT)Bang"
+	case LexemeBangEqual:
+		return "(LT)BangEqual"
+	case LexemeGreaterThanOrEqual:
+		return "(LT)GreaterThanOrEqual"
+	case LexemeGreaterThan:
+		return "(LT)GreaterThan"
+	case LexemeLessThanOrEqual:
+		return "(LT)LessThanOrEqual"
+	case LexemeLessThan:
+		return "(LT)LessThan"
+	case LexemeLeftParen:
+		return "(LT)LeftParen"
+	case LexemeRightParen:
+		return "(LT)RightParen"
+	case LexemeSemicolon:
+		return "(LT)Semicolon"
+	case LexemeEOF:
+		return "(LT)EOF"
+	case LexemeError:
+		return "(LT)Error"
+	default:
+		panic(fmt.Sprintf("Missing lexeme string for %d", lt))
+	}
+}
+
+func (lt LexemeType) DebugString() string {
 	switch lt {
 	case LexemeNumber:
 		return "(LT)Number\t\t"
@@ -84,6 +142,8 @@ func (lt LexemeType) String() string {
 		return "(LT)LeftParen\t\t"
 	case LexemeRightParen:
 		return "(LT)RightParen\t\t"
+	case LexemeSemicolon:
+		return "(LT)Semicolon\t\t"
 	case LexemeEOF:
 		return "(LT)EOF\t\t\t"
 	case LexemeError:
@@ -149,6 +209,8 @@ func (l *Lexer) NextLexeme() Lexeme {
 	switch r {
 	case '"':
 		return l.string()
+	case ';':
+		return l.makeLexeme(LexemeSemicolon)
 	case '+':
 		return l.makeLexeme(LexemePlus)
 	case '-':

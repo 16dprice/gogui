@@ -4,7 +4,7 @@ import "fmt"
 
 type Expr interface{}
 
-func Accept[T any](e Expr, v Visitor[T]) T {
+func Accept[T any](e Expr, v Visitor[T]) (T, error) {
 	switch exprType := e.(type) {
 	case Binary:
 		return v.VisitBinaryExpr(exprType)
@@ -74,8 +74,8 @@ type Unary struct {
 }
 
 type Visitor[T any] interface {
-	VisitBinaryExpr(expr Binary) T
-	VisitGroupingExpr(expr Grouping) T
-	VisitLiteralExpr(expr Literal) T
-	VisitUnaryExpr(expr Unary) T
+	VisitBinaryExpr(expr Binary) (T, error)
+	VisitGroupingExpr(expr Grouping) (T, error)
+	VisitLiteralExpr(expr Literal) (T, error)
+	VisitUnaryExpr(expr Unary) (T, error)
 }

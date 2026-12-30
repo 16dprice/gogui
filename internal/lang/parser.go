@@ -57,20 +57,37 @@ func (p *parser) isAtEnd() bool {
 
 // Expression Parsing
 
-func (p *parser) Parse() Expr {
+func (p *parser) Parse() (Expr, error) {
 	return p.expression()
 }
 
-func (p *parser) expression() Expr {
-	return p.equality()
+func (p *parser) expression() (Expr, error) {
+	e, eqErr := p.equality()
+	if eqErr != nil {
+		return nil, eqErr
+	}
+
+	consErr := p.consume(LexemeSemicolon)
+	if consErr != nil {
+		return nil, consErr
+	}
+
+	return e, nil
 }
 
-func (p *parser) equality() Expr {
-	expr := p.comparison()
+func (p *parser) equality() (Expr, error) {
+	expr, err := p.comparison()
+	if err != nil {
+		return nil, err
+	}
 
 	for p.match(LexemeEqualEqual, LexemeBangEqual) {
 		operator := p.previous()
-		right := p.comparison()
+		right, err := p.comparison()
+		if err != nil {
+			return nil, err
+		}
+
 		expr = Binary{
 			Left:     expr,
 			Operator: operator,
@@ -78,15 +95,22 @@ func (p *parser) equality() Expr {
 		}
 	}
 
-	return expr
+	return expr, nil
 }
 
-func (p *parser) comparison() Expr {
-	expr := p.term()
+func (p *parser) comparison() (Expr, error) {
+	expr, err := p.term()
+	if err != nil {
+		return nil, err
+	}
 
 	for p.match(LexemeGreaterThanOrEqual, LexemeGreaterThan, LexemeLessThanOrEqual, LexemeLessThan) {
 		operator := p.previous()
-		right := p.term()
+		right, err := p.term()
+		if err != nil {
+			return nil, err
+		}
+
 		expr = Binary{
 			Left:     expr,
 			Operator: operator,
@@ -94,15 +118,22 @@ func (p *parser) comparison() Expr {
 		}
 	}
 
-	return expr
+	return expr, nil
 }
 
-func (p *parser) term() Expr {
-	expr := p.factor()
+func (p *parser) term() (Expr, error) {
+	expr, err := p.factor()
+	if err != nil {
+		return nil, err
+	}
 
 	for p.match(LexemeDash, LexemePlus) {
 		operator := p.previous()
-		right := p.factor()
+		right, err := p.factor()
+		if err != nil {
+			return nil, err
+		}
+
 		expr = Binary{
 			Left:     expr,
 			Operator: operator,
@@ -110,15 +141,22 @@ func (p *parser) term() Expr {
 		}
 	}
 
-	return expr
+	return expr, nil
 }
 
-func (p *parser) factor() Expr {
-	expr := p.unary()
+func (p *parser) factor() (Expr, error) {
+	expr, err := p.unary()
+	if err != nil {
+		return nil, err
+	}
 
 	for p.match(LexemeForwardSlash, LexemeStar) {
 		operator := p.previous()
-		right := p.unary()
+		right, err := p.unary()
+		if err != nil {
+			return nil, err
+		}
+
 		expr = Binary{
 			Left:     expr,
 			Operator: operator,
@@ -126,52 +164,66 @@ func (p *parser) factor() Expr {
 		}
 	}
 
-	return expr
+	return expr, nil
 }
 
-func (p *parser) unary() Expr {
+func (p *parser) unary() (Expr, error) {
 	if p.match(LexemeDash, LexemeBang) {
 		operator := p.previous()
-		right := p.unary()
+		right, err := p.unary()
+		if err != nil {
+			return nil, err
+		}
+
 		return Unary{
 			Operator: operator,
 			Right:    right,
-		}
+		}, nil
 	}
 
 	return p.primary()
 }
 
-func (p *parser) primary() Expr {
+func (p *parser) primary() (Expr, error) {
 	if p.match(LexemeFalse) {
-		return Literal{Value: Bool(false)}
+		return Literal{Value: Bool(false)}, nil
 	}
 	if p.match(LexemeTrue) {
-		return Literal{Value: Bool(true)}
+		return Literal{Value: Bool(true)}, nil
 	}
 	if p.match(LexemeNil) {
-		return Literal{Value: Nil{}}
+		return Literal{Value: Nil{}}, nil
 	}
 	if p.match(LexemeString) {
-		return Literal{Value: String(p.previous().Text)}
+		return Literal{Value: String(p.previous().Text)}, nil
 	}
 
 	if p.match(LexemeNumber) {
 		val, _ := strconv.ParseFloat(p.previous().Text, 32)
-		return Literal{Value: Number(val)}
+		return Literal{Value: Number(val)}, nil
 	}
 
 	if p.match(LexemeLeftParen) {
-		expr := p.expression()
-		p.consume(LexemeRightParen)
-		return Grouping{Expression: expr}
+		expr, exprErr := p.expression()
+		if exprErr != nil {
+			return nil, exprErr
+		}
+
+		consErr := p.consume(LexemeRightParen)
+		if consErr != nil {
+			return nil, consErr
+		}
+
+		return Grouping{Expression: expr}, nil
 	}
 
-	panic("unreachable code")
+	return nil, fmt.Errorf("did not expect %s as a primary", p.peek().LexemeType)
 }
 
-func (p *parser) consume(lt LexemeType) {
+func (p *parser) consume(lt LexemeType) error {
 	if !p.match(lt) {
-		panic(fmt.Sprintf("didn't find %s where expected", lt))
+		return fmt.Errorf("didn't find `%s` where expected", lt)
 	}
+
+	return nil
 }
