@@ -181,7 +181,7 @@ func (i interpreter) VisitUnaryExpr(expr Unary) Value {
 		r, rok := right.(Bool)
 
 		if !rok {
-			panic(fmt.Sprintf("unary operator %s needs a number, got %T", expr.Operator.Text, right))
+			panic(fmt.Sprintf("unary operator %s needs a boolean, got %T", expr.Operator.Text, right))
 		}
 
 		return !r
