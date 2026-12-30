@@ -8,11 +8,11 @@ func NewInterpreter() interpreter {
 	return interpreter{}
 }
 
-func (i interpreter) Interpret(expr Expr) Value {
+func (i interpreter) Interpret(expr Expr) (Value, error) {
 	return i.evaluate(expr)
 }
 
-func (i interpreter) evaluate(expr Expr) Value {
+func (i interpreter) evaluate(expr Expr) (Value, error) {
 	return Accept(expr, i)
 }
 
@@ -26,55 +26,61 @@ func (i interpreter) binaryOperation(
 	left, right Value,
 	operator Lexeme,
 	opConfig binaryOpConfig,
-) Value {
+) (Value, error) {
 	numL, numlok := left.(Number)
 	if numlok {
 		numR, numrok := right.(Number)
 		if !numrok {
-			panic(fmt.Sprintf("expected number on RHS for operator %s, got %T instead", operator.LexemeType, right))
+			return nil, fmt.Errorf("expected number on RHS for operator %s, got %T instead", operator.LexemeType, right)
 		}
 
 		if opConfig.numberFunc == nil {
-			panic(fmt.Sprintf("got numbers on LHS and RHS but no number func for operator %s was given", operator.LexemeType))
+			return nil, fmt.Errorf("got numbers on LHS and RHS but no number func for operator %s was given", operator.LexemeType)
 		}
 
-		return opConfig.numberFunc(numL, numR)
+		return opConfig.numberFunc(numL, numR), nil
 	}
 
 	boolL, boollok := left.(Bool)
 	if boollok {
 		boolR, boolrok := right.(Bool)
 		if !boolrok {
-			panic(fmt.Sprintf("expected boolean on RHS for operator %s, got %T instead", operator.LexemeType, right))
+			return nil, fmt.Errorf("expected boolean on RHS for operator %s, got %T instead", operator.LexemeType, right)
 		}
 
 		if opConfig.boolFunc == nil {
-			panic(fmt.Sprintf("got booleans on LHS and RHS but no bool func for operator %s was given", operator.LexemeType))
+			return nil, fmt.Errorf("got booleans on LHS and RHS but no bool func for operator %s was given", operator.LexemeType)
 		}
 
-		return opConfig.boolFunc(boolL, boolR)
+		return opConfig.boolFunc(boolL, boolR), nil
 	}
 
 	stringL, stringlok := left.(String)
 	if stringlok {
 		stringR, stringrok := right.(String)
 		if !stringrok {
-			panic(fmt.Sprintf("expected string on RHS for operator %s, got %T instead", operator.LexemeType, right))
+			return nil, fmt.Errorf("expected string on RHS for operator %s, got %T instead", operator.LexemeType, right)
 		}
 
 		if opConfig.stringFunc == nil {
-			panic(fmt.Sprintf("got strings on LHS and RHS but no string func for operator %s was given", operator.LexemeType))
+			return nil, fmt.Errorf("got strings on LHS and RHS but no string func for operator %s was given", operator.LexemeType)
 		}
 
-		return opConfig.stringFunc(stringL, stringR)
+		return opConfig.stringFunc(stringL, stringR), nil
 	}
 
-	panic(fmt.Sprintf("no way to interpret binary operation %s with types %T (LHS) and %T (RHS)", operator.Text, left, right))
+	return nil, fmt.Errorf("no way to interpret binary operation %s with types %T (LHS) and %T (RHS)", operator.Text, left, right)
 }
 
-func (i interpreter) VisitBinaryExpr(expr Binary) Value {
-	left := Accept(expr.Left, i)
-	right := Accept(expr.Right, i)
+func (i interpreter) VisitBinaryExpr(expr Binary) (Value, error) {
+	left, leftErr := Accept(expr.Left, i)
+	if leftErr != nil {
+		return nil, leftErr
+	}
+	right, rightErr := Accept(expr.Right, i)
+	if rightErr != nil {
+		return nil, rightErr
+	}
 
 	switch expr.Operator.LexemeType {
 	case LexemePlus:
@@ -157,34 +163,42 @@ func (i interpreter) VisitBinaryExpr(expr Binary) Value {
 	}
 }
 
-func (i interpreter) VisitGroupingExpr(expr Grouping) Value {
+func (i interpreter) VisitGroupingExpr(expr Grouping) (Value, error) {
 	return Accept(expr.Expression, i)
 }
 
-func (i interpreter) VisitLiteralExpr(expr Literal) Value {
-	return expr.Value
+func (i interpreter) VisitLiteralExpr(expr Literal) (Value, error) {
+	return expr.Value, nil
 }
 
-func (i interpreter) VisitUnaryExpr(expr Unary) Value {
+func (i interpreter) VisitUnaryExpr(expr Unary) (Value, error) {
 	switch expr.Operator.LexemeType {
 	case LexemeDash:
-		right := Accept(expr.Right, i)
+		right, rightErr := Accept(expr.Right, i)
+		if rightErr != nil {
+			return nil, rightErr
+		}
+
 		r, rok := right.(Number)
 
 		if !rok {
-			panic(fmt.Sprintf("unary operator %s needs a number, got %T", expr.Operator.Text, right))
+			return nil, fmt.Errorf("unary operator %s needs a number, got %T", expr.Operator.Text, right)
 		}
 
-		return -1.0 * r
+		return -1.0 * r, nil
 	case LexemeBang:
-		right := Accept(expr.Right, i)
+		right, rightErr := Accept(expr.Right, i)
+		if rightErr != nil {
+			return nil, rightErr
+		}
+
 		r, rok := right.(Bool)
 
 		if !rok {
-			panic(fmt.Sprintf("unary operator %s needs a boolean, got %T", expr.Operator.Text, right))
+			return nil, fmt.Errorf("unary operator %s needs a boolean, got %T", expr.Operator.Text, right)
 		}
 
-		return !r
+		return !r, nil
 	default:
 		panic("unreachable")
 	}

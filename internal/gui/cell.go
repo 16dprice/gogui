@@ -225,7 +225,12 @@ func (c *Cell) evaluateCell() {
 	}
 
 	interpreter := lang.NewInterpreter()
-	value := interpreter.Interpret(expression)
+	value, err := interpreter.Interpret(expression)
+	if err != nil {
+		fmt.Printf("%+v\n", err)
+		return
+	}
+
 	c.lastCellEvaluationResult = &value
 }
 

@@ -26,13 +26,24 @@ func main() {
 	expression, err := parser.Parse()
 	if err != nil {
 		fmt.Printf("%+v\n", err)
-	} else {
-		printer := lang.ASTPrinter{}
-		res := lang.Accept(expression, printer)
-		fmt.Printf("%s\n", res)
-
-		interpreter := lang.NewInterpreter()
-		value := interpreter.Interpret(expression)
-		fmt.Printf("%v\n", value)
+		return
 	}
+
+	printer := lang.ASTPrinter{}
+	res, err := lang.Accept(expression, printer)
+	if err != nil {
+		fmt.Printf("%+v\n", err)
+		return
+	}
+
+	fmt.Printf("%s\n", res)
+
+	interpreter := lang.NewInterpreter()
+	value, err := interpreter.Interpret(expression)
+	if err != nil {
+		fmt.Printf("%+v\n", err)
+		return
+	}
+
+	fmt.Printf("%v\n", value)
 }
