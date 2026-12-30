@@ -10,31 +10,32 @@ type LexemeType int
 const (
 	LexemeNumber     LexemeType = iota
 	LexemeIdentifier LexemeType = 1
+	LexemeString     LexemeType = 2
 
-	LexemeAnd LexemeType = 2
-	LexemeOr  LexemeType = 3
+	LexemeAnd LexemeType = 3
+	LexemeOr  LexemeType = 4
 
-	LexemePlus         LexemeType = 4
-	LexemeDash         LexemeType = 5
-	LexemeForwardSlash LexemeType = 6
-	LexemeStar         LexemeType = 7
+	LexemePlus         LexemeType = 5
+	LexemeDash         LexemeType = 6
+	LexemeForwardSlash LexemeType = 7
+	LexemeStar         LexemeType = 8
 
-	LexemeFalse              LexemeType = 8
-	LexemeTrue               LexemeType = 9
-	LexemeNil                LexemeType = 10
-	LexemeEqual              LexemeType = 11
-	LexemeEqualEqual         LexemeType = 12
-	LexemeBang               LexemeType = 13
-	LexemeBangEqual          LexemeType = 14
-	LexemeGreaterThanOrEqual LexemeType = 15
-	LexemeGreaterThan        LexemeType = 16
-	LexemeLessThanOrEqual    LexemeType = 17
-	LexemeLessThan           LexemeType = 18
-	LexemeLeftParen          LexemeType = 19
-	LexemeRightParen         LexemeType = 20
+	LexemeFalse              LexemeType = 9
+	LexemeTrue               LexemeType = 10
+	LexemeNil                LexemeType = 11
+	LexemeEqual              LexemeType = 12
+	LexemeEqualEqual         LexemeType = 13
+	LexemeBang               LexemeType = 14
+	LexemeBangEqual          LexemeType = 15
+	LexemeGreaterThanOrEqual LexemeType = 16
+	LexemeGreaterThan        LexemeType = 17
+	LexemeLessThanOrEqual    LexemeType = 18
+	LexemeLessThan           LexemeType = 19
+	LexemeLeftParen          LexemeType = 20
+	LexemeRightParen         LexemeType = 21
 
-	LexemeEOF   LexemeType = 21
-	LexemeError LexemeType = 22
+	LexemeEOF   LexemeType = 22
+	LexemeError LexemeType = 23
 )
 
 func (lt LexemeType) String() string {
@@ -43,6 +44,8 @@ func (lt LexemeType) String() string {
 		return "(LT)Number\t\t"
 	case LexemeIdentifier:
 		return "(LT)Identifier\t\t"
+	case LexemeString:
+		return "(LT)String\t\t"
 	case LexemeAnd:
 		return "(LT)And\t\t\t"
 	case LexemeOr:
@@ -144,6 +147,8 @@ func (l *Lexer) NextLexeme() Lexeme {
 	}
 
 	switch r {
+	case '"':
+		return l.string()
 	case '+':
 		return l.makeLexeme(LexemePlus)
 	case '-':
@@ -259,9 +264,14 @@ func (l *Lexer) makeLexeme(lexemeType LexemeType) Lexeme {
 	}
 	endPosInLine := startPosInLine + (l.curPos - l.startPos)
 
+	text := (*l.source)[l.startPos:l.curPos]
+	if lexemeType == LexemeString {
+		text = (*l.source)[(l.startPos + 1):(l.curPos - 1)]
+	}
+
 	return Lexeme{
 		LexemeType:     lexemeType,
-		Text:           (*l.source)[l.startPos:l.curPos],
+		Text:           text,
 		Line:           l.line,
 		StartPosInLine: startPosInLine,
 		EndPosInLine:   endPosInLine,
@@ -317,4 +327,22 @@ func (l *Lexer) number() Lexeme {
 	}
 
 	return l.makeLexeme(LexemeNumber)
+}
+
+func (l *Lexer) string() Lexeme {
+	for {
+		if l.isAtEnd() {
+			return l.makeLexeme(LexemeError)
+		}
+
+		r := l.peek()
+		if r != '"' {
+			l.advance()
+		} else {
+			break
+		}
+	}
+
+	l.advance()
+	return l.makeLexeme(LexemeString)
 }
