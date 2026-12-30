@@ -25,6 +25,7 @@ func TestLexemeTypeString(t *testing.T) {
 	lexemeTypes := []LexemeType{
 		LexemeNumber,
 		LexemeIdentifier,
+		LexemeString,
 		LexemeAnd,
 		LexemeOr,
 		LexemePlus,

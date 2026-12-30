@@ -6,7 +6,8 @@ import (
 )
 
 func main() {
-	source := "(5*2+1/(4-2)>=5+2-(1/5))==true"
+	// source := "(5*2+1/(4-2)>=5+2-(1/5))==true"
+	source := "\"asv\" != \"aba\""
 
 	lexer := lang.NewLexer(&source)
 	nextLexeme := lexer.NextLexeme()

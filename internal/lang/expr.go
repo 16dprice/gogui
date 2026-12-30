@@ -46,10 +46,12 @@ type Value interface{ isValue() }
 
 type Number float32
 type Bool bool
+type String string
 type Nil struct{}
 
 func (Number) isValue() {}
 func (Bool) isValue()   {}
+func (String) isValue() {}
 
 func (Nil) isValue()       {}
 func (Nil) String() string { return "nil" }
@@ -58,6 +60,7 @@ func (Nil) String() string { return "nil" }
 var valCheck []Value = []Value{
 	Number(0),
 	Bool(true),
+	String(""),
 	Nil{},
 }
 

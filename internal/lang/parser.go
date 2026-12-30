@@ -2,6 +2,7 @@ package lang
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 )
 
@@ -20,11 +21,9 @@ func NewParser(lexemes []Lexeme) parser {
 // Helper Funcs
 
 func (p *parser) match(lexemeTypes ...LexemeType) bool {
-	for _, lt := range lexemeTypes {
-		if p.check(lt) {
-			p.advance()
-			return true
-		}
+	if slices.ContainsFunc(lexemeTypes, p.check) {
+		p.advance()
+		return true
 	}
 
 	return false
@@ -152,6 +151,9 @@ func (p *parser) primary() Expr {
 	}
 	if p.match(LexemeNil) {
 		return Literal{Value: Nil{}}
+	}
+	if p.match(LexemeString) {
+		return Literal{Value: String(p.previous().Text)}
 	}
 
 	if p.match(LexemeNumber) {

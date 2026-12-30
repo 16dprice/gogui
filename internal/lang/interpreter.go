@@ -17,13 +17,13 @@ func (i interpreter) evaluate(expr Expr) Value {
 }
 
 type binaryOpConfig struct {
-	numberFunc func(l Number, r Number) Value
-	boolFunc   func(l Bool, r Bool) Value
+	numberFunc func(l, r Number) Value
+	boolFunc   func(l, r Bool) Value
+	stringFunc func(l, r String) Value
 }
 
 func (i interpreter) binaryOperation(
-	left Value,
-	right Value,
+	left, right Value,
 	operator Lexeme,
 	opConfig binaryOpConfig,
 ) Value {
@@ -55,6 +55,20 @@ func (i interpreter) binaryOperation(
 		return opConfig.boolFunc(boolL, boolR)
 	}
 
+	stringL, stringlok := left.(String)
+	if stringlok {
+		stringR, stringrok := right.(String)
+		if !stringrok {
+			panic(fmt.Sprintf("expected string on RHS for operator %s, got %T instead", operator.LexemeType, right))
+		}
+
+		if opConfig.stringFunc == nil {
+			panic(fmt.Sprintf("got strings on LHS and RHS but no string func for operator %s was given", operator.LexemeType))
+		}
+
+		return opConfig.stringFunc(stringL, stringR)
+	}
+
 	panic(fmt.Sprintf("no way to interpret binary operation %s with types %T (LHS) and %T (RHS)", operator.Text, left, right))
 }
 
@@ -62,78 +76,80 @@ func (i interpreter) VisitBinaryExpr(expr Binary) Value {
 	left := Accept(expr.Left, i)
 	right := Accept(expr.Right, i)
 
-	// TODO: these should support string operations as well
 	switch expr.Operator.LexemeType {
 	case LexemePlus:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return l + r },
+				numberFunc: func(l, r Number) Value { return l + r },
+				stringFunc: func(l, r String) Value { return l + r },
 			},
 		)
 	case LexemeDash:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return l - r },
+				numberFunc: func(l, r Number) Value { return l - r },
 			},
 		)
 	case LexemeForwardSlash:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return l / r },
+				numberFunc: func(l, r Number) Value { return l / r },
 			},
 		)
 	case LexemeStar:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return l * r },
+				numberFunc: func(l, r Number) Value { return l * r },
 			},
 		)
 	case LexemeEqualEqual:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return Bool(l == r) },
-				boolFunc:   func(l Bool, r Bool) Value { return Bool(l == r) },
+				numberFunc: func(l, r Number) Value { return Bool(l == r) },
+				boolFunc:   func(l, r Bool) Value { return Bool(l == r) },
+				stringFunc: func(l, r String) Value { return Bool(l == r) },
 			},
 		)
 	case LexemeBangEqual:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return Bool(l != r) },
-				boolFunc:   func(l Bool, r Bool) Value { return Bool(l != r) },
+				numberFunc: func(l, r Number) Value { return Bool(l != r) },
+				boolFunc:   func(l, r Bool) Value { return Bool(l != r) },
+				stringFunc: func(l, r String) Value { return Bool(l != r) },
 			},
 		)
 	case LexemeGreaterThanOrEqual:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return Bool(l >= r) },
+				numberFunc: func(l, r Number) Value { return Bool(l >= r) },
 			},
 		)
 	case LexemeGreaterThan:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return Bool(l > r) },
+				numberFunc: func(l, r Number) Value { return Bool(l > r) },
 			},
 		)
 	case LexemeLessThanOrEqual:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return Bool(l <= r) },
+				numberFunc: func(l, r Number) Value { return Bool(l <= r) },
 			},
 		)
 	case LexemeLessThan:
 		return i.binaryOperation(
 			left, right, expr.Operator,
 			binaryOpConfig{
-				numberFunc: func(l Number, r Number) Value { return Bool(l < r) },
+				numberFunc: func(l, r Number) Value { return Bool(l < r) },
 			},
 		)
 	default:
