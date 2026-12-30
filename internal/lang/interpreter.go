@@ -16,6 +16,48 @@ func (i interpreter) evaluate(expr Expr) Value {
 	return Accept(expr, i)
 }
 
+type binaryOpConfig struct {
+	numberFunc func(l Number, r Number) Value
+	boolFunc   func(l Bool, r Bool) Value
+}
+
+func (i interpreter) binaryOperation(
+	left Value,
+	right Value,
+	operator Lexeme,
+	opConfig binaryOpConfig,
+) Value {
+	numL, numlok := left.(Number)
+	if numlok {
+		numR, numrok := right.(Number)
+		if !numrok {
+			panic(fmt.Sprintf("expected number on RHS for operator %s, got %T instead", operator.LexemeType, right))
+		}
+
+		if opConfig.numberFunc == nil {
+			panic(fmt.Sprintf("got numbers on LHS and RHS but no number func for operator %s was given", operator.LexemeType))
+		}
+
+		return opConfig.numberFunc(numL, numR)
+	}
+
+	boolL, boollok := left.(Bool)
+	if boollok {
+		boolR, boolrok := right.(Bool)
+		if !boolrok {
+			panic(fmt.Sprintf("expected boolean on RHS for operator %s, got %T instead", operator.LexemeType, right))
+		}
+
+		if opConfig.boolFunc == nil {
+			panic(fmt.Sprintf("got booleans on LHS and RHS but no bool func for operator %s was given", operator.LexemeType))
+		}
+
+		return opConfig.boolFunc(boolL, boolR)
+	}
+
+	panic(fmt.Sprintf("no way to interpret binary operation %s with types %T (LHS) and %T (RHS)", operator.Text, left, right))
+}
+
 func (i interpreter) VisitBinaryExpr(expr Binary) Value {
 	left := Accept(expr.Left, i)
 	right := Accept(expr.Right, i)
@@ -23,95 +65,77 @@ func (i interpreter) VisitBinaryExpr(expr Binary) Value {
 	// TODO: these should support string operations as well
 	switch expr.Operator.LexemeType {
 	case LexemePlus:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return l + r
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return l + r },
+			},
+		)
 	case LexemeDash:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return l - r
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return l - r },
+			},
+		)
 	case LexemeForwardSlash:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return l / r
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return l / r },
+			},
+		)
 	case LexemeStar:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return l * r
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return l * r },
+			},
+		)
 	case LexemeEqualEqual:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return Bool(l == r)
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return Bool(l == r) },
+				boolFunc:   func(l Bool, r Bool) Value { return Bool(l == r) },
+			},
+		)
 	case LexemeBangEqual:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return Bool(l != r)
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return Bool(l != r) },
+				boolFunc:   func(l Bool, r Bool) Value { return Bool(l != r) },
+			},
+		)
 	case LexemeGreaterThanOrEqual:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return Bool(l >= r)
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return Bool(l >= r) },
+			},
+		)
 	case LexemeGreaterThan:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return Bool(l > r)
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return Bool(l > r) },
+			},
+		)
 	case LexemeLessThanOrEqual:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return Bool(l <= r)
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return Bool(l <= r) },
+			},
+		)
 	case LexemeLessThan:
-		l, lok := left.(Number)
-		r, rok := right.(Number)
-
-		if !lok || !rok {
-			panic(fmt.Sprintf("binary operator %s needs numbers, got %T and %T", expr.Operator.Text, left, right))
-		}
-
-		return Bool(l < r)
+		return i.binaryOperation(
+			left, right, expr.Operator,
+			binaryOpConfig{
+				numberFunc: func(l Number, r Number) Value { return Bool(l < r) },
+			},
+		)
 	default:
 		panic("unreachable")
 	}
