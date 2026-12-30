@@ -217,7 +217,7 @@ func (p *parser) primary() (Expr, error) {
 		return Grouping{Expression: expr}, nil
 	}
 
-	panic("unreachable code")
+	return nil, fmt.Errorf("did not expect %s as a primary", p.peek().LexemeType)
 }
 
 func (p *parser) consume(lt LexemeType) error {
