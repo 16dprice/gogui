@@ -34,8 +34,9 @@ const (
 	LexemeLeftParen          LexemeType = 20
 	LexemeRightParen         LexemeType = 21
 
-	LexemeEOF   LexemeType = 22
-	LexemeError LexemeType = 23
+	LexemeSemicolon LexemeType = 22
+	LexemeEOF       LexemeType = 23
+	LexemeError     LexemeType = 24
 )
 
 func (lt LexemeType) String() string {
@@ -84,6 +85,8 @@ func (lt LexemeType) String() string {
 		return "(LT)LeftParen\t\t"
 	case LexemeRightParen:
 		return "(LT)RightParen\t\t"
+	case LexemeSemicolon:
+		return "(LT)Semicolon\t\t"
 	case LexemeEOF:
 		return "(LT)EOF\t\t\t"
 	case LexemeError:

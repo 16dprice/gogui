@@ -45,6 +45,7 @@ func TestLexemeTypeString(t *testing.T) {
 		LexemeLessThan,
 		LexemeLeftParen,
 		LexemeRightParen,
+		LexemeSemicolon,
 		LexemeEOF,
 		LexemeError,
 	}
