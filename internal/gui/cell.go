@@ -227,6 +227,8 @@ func (c *Cell) evaluateCell() {
 		fmt.Printf("%+v\n", parseErr)
 		c.parserError = &parseErr
 		return
+	} else {
+		c.parserError = nil
 	}
 
 	interpreter := lang.NewInterpreter()
@@ -235,6 +237,8 @@ func (c *Cell) evaluateCell() {
 		fmt.Printf("%+v\n", interpretErr)
 		c.interpreterError = &interpretErr
 		return
+	} else {
+		c.interpreterError = nil
 	}
 
 	c.lastCellEvaluationResult = &value
@@ -293,6 +297,36 @@ func (c *Cell) drawInputOutputDividerRec() {
 
 func (c *Cell) drawOutputRec() {
 	rl.DrawRectangleRec(c.getOutputRec(), theme.GetGlobalTheme().BackgroundPane)
+
+	if c.parserError != nil {
+		rl.DrawTextEx(
+			c.font,
+			fmt.Sprintf("%+v", *c.parserError),
+			rl.Vector2{
+				X: float32(c.currentTopLeftX) + float32(c.innerPadding),
+				Y: float32(c.currentTopLeftY) + float32(c.currentHeight/2) + inputOutputDividerHeight + float32(c.innerPadding),
+			},
+			float32(c.fontSize),
+			float32(c.fontSize)/10,
+			theme.GetGlobalTheme().BodyCopy,
+		)
+		return
+	}
+
+	if c.interpreterError != nil {
+		rl.DrawTextEx(
+			c.font,
+			fmt.Sprintf("%+v", *c.interpreterError),
+			rl.Vector2{
+				X: float32(c.currentTopLeftX) + float32(c.innerPadding),
+				Y: float32(c.currentTopLeftY) + float32(c.currentHeight/2) + inputOutputDividerHeight + float32(c.innerPadding),
+			},
+			float32(c.fontSize),
+			float32(c.fontSize)/10,
+			theme.GetGlobalTheme().BodyCopy,
+		)
+		return
+	}
 
 	if c.lastCellEvaluationResult == nil {
 		return
