@@ -29,8 +29,12 @@ type Cell struct {
 	cursorCol       int32
 	cursorLine      int32
 
-	textLinesLexemes         []lang.Lexeme
+	textLinesLexemes []lang.Lexeme
+
 	lastCellEvaluationResult *lang.Value
+
+	parserError      *error
+	interpreterError *error
 }
 
 func NewCell(
@@ -217,18 +221,21 @@ func (c *Cell) Update(
 
 func (c *Cell) evaluateCell() {
 	parser := lang.NewParser(c.getTextLinesLexemes())
-	expression, err := parser.Parse()
-	// TODO: errors should go in the cell somewhere, not on the console
-	if err != nil {
-		fmt.Printf("%+v\n", err)
+	expression, parseErr := parser.Parse()
+	if parseErr != nil {
+		c.parserError = &parseErr
 		return
+	} else {
+		c.parserError = nil
 	}
 
 	interpreter := lang.NewInterpreter()
-	value, err := interpreter.Interpret(expression)
-	if err != nil {
-		fmt.Printf("%+v\n", err)
+	value, interpretErr := interpreter.Interpret(expression)
+	if interpretErr != nil {
+		c.interpreterError = &interpretErr
 		return
+	} else {
+		c.interpreterError = nil
 	}
 
 	c.lastCellEvaluationResult = &value
@@ -287,6 +294,36 @@ func (c *Cell) drawInputOutputDividerRec() {
 
 func (c *Cell) drawOutputRec() {
 	rl.DrawRectangleRec(c.getOutputRec(), theme.GetGlobalTheme().BackgroundPane)
+
+	if c.parserError != nil {
+		rl.DrawTextEx(
+			c.font,
+			fmt.Sprintf("%+v", *c.parserError),
+			rl.Vector2{
+				X: float32(c.currentTopLeftX) + float32(c.innerPadding),
+				Y: float32(c.currentTopLeftY) + float32(c.currentHeight/2) + inputOutputDividerHeight + float32(c.innerPadding),
+			},
+			float32(c.fontSize),
+			float32(c.fontSize)/10,
+			theme.GetGlobalTheme().Error,
+		)
+		return
+	}
+
+	if c.interpreterError != nil {
+		rl.DrawTextEx(
+			c.font,
+			fmt.Sprintf("%+v", *c.interpreterError),
+			rl.Vector2{
+				X: float32(c.currentTopLeftX) + float32(c.innerPadding),
+				Y: float32(c.currentTopLeftY) + float32(c.currentHeight/2) + inputOutputDividerHeight + float32(c.innerPadding),
+			},
+			float32(c.fontSize),
+			float32(c.fontSize)/10,
+			theme.GetGlobalTheme().Error,
+		)
+		return
+	}
 
 	if c.lastCellEvaluationResult == nil {
 		return

@@ -67,11 +67,6 @@ func (p *parser) expression() (Expr, error) {
 		return nil, eqErr
 	}
 
-	consErr := p.consume(LexemeSemicolon)
-	if consErr != nil {
-		return nil, consErr
-	}
-
 	return e, nil
 }
 
