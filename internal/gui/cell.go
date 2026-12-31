@@ -308,7 +308,7 @@ func (c *Cell) drawOutputRec() {
 			},
 			float32(c.fontSize),
 			float32(c.fontSize)/10,
-			theme.GetGlobalTheme().BodyCopy,
+			theme.GetGlobalTheme().Error,
 		)
 		return
 	}
@@ -323,7 +323,7 @@ func (c *Cell) drawOutputRec() {
 			},
 			float32(c.fontSize),
 			float32(c.fontSize)/10,
-			theme.GetGlobalTheme().BodyCopy,
+			theme.GetGlobalTheme().Error,
 		)
 		return
 	}
