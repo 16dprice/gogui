@@ -222,9 +222,7 @@ func (c *Cell) Update(
 func (c *Cell) evaluateCell() {
 	parser := lang.NewParser(c.getTextLinesLexemes())
 	expression, parseErr := parser.Parse()
-	// TODO: errors should go in the cell somewhere, not on the console
 	if parseErr != nil {
-		fmt.Printf("%+v\n", parseErr)
 		c.parserError = &parseErr
 		return
 	} else {
@@ -234,7 +232,6 @@ func (c *Cell) evaluateCell() {
 	interpreter := lang.NewInterpreter()
 	value, interpretErr := interpreter.Interpret(expression)
 	if interpretErr != nil {
-		fmt.Printf("%+v\n", interpretErr)
 		c.interpreterError = &interpretErr
 		return
 	} else {
