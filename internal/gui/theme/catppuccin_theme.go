@@ -63,3 +63,34 @@ func NewMochaCatppuccinTheme() catppuccinTheme {
 		Crust:     color.RGBA{R: 17, G: 17, B: 27, A: 255},
 	}
 }
+
+func NewLatteCatppuccinTheme() catppuccinTheme {
+	return catppuccinTheme{
+		Rosewater: color.RGBA{R: 220, G: 138, B: 120, A: 255},
+		Flamingo:  color.RGBA{R: 221, G: 120, B: 120, A: 255},
+		Pink:      color.RGBA{R: 234, G: 118, B: 203, A: 255},
+		Mauve:     color.RGBA{R: 136, G: 57, B: 239, A: 255},
+		Red:       color.RGBA{R: 210, G: 15, B: 57, A: 255},
+		Maroon:    color.RGBA{R: 230, G: 69, B: 83, A: 255},
+		Peach:     color.RGBA{R: 254, G: 100, B: 11, A: 255},
+		Yellow:    color.RGBA{R: 223, G: 142, B: 29, A: 255},
+		Green:     color.RGBA{R: 64, G: 160, B: 43, A: 255},
+		Teal:      color.RGBA{R: 23, G: 146, B: 153, A: 255},
+		Sky:       color.RGBA{R: 4, G: 165, B: 229, A: 255},
+		Sapphire:  color.RGBA{R: 32, G: 159, B: 181, A: 255},
+		Blue:      color.RGBA{R: 30, G: 102, B: 245, A: 255},
+		Lavender:  color.RGBA{R: 114, G: 135, B: 253, A: 255},
+		Text:      color.RGBA{R: 76, G: 79, B: 105, A: 255},
+		Subtext1:  color.RGBA{R: 92, G: 95, B: 119, A: 255},
+		Subtext0:  color.RGBA{R: 108, G: 111, B: 133, A: 255},
+		Overlay2:  color.RGBA{R: 124, G: 127, B: 147, A: 255},
+		Overlay1:  color.RGBA{R: 140, G: 143, B: 161, A: 255},
+		Overlay0:  color.RGBA{R: 156, G: 160, B: 176, A: 255},
+		Surface2:  color.RGBA{R: 172, G: 176, B: 190, A: 255},
+		Surface1:  color.RGBA{R: 188, G: 192, B: 204, A: 255},
+		Surface0:  color.RGBA{R: 204, G: 208, B: 218, A: 255},
+		Base:      color.RGBA{R: 239, G: 241, B: 245, A: 255},
+		Mantle:    color.RGBA{R: 230, G: 233, B: 239, A: 255},
+		Crust:     color.RGBA{R: 220, G: 224, B: 232, A: 255},
+	}
+}
