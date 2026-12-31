@@ -29,8 +29,12 @@ type Cell struct {
 	cursorCol       int32
 	cursorLine      int32
 
-	textLinesLexemes         []lang.Lexeme
+	textLinesLexemes []lang.Lexeme
+
 	lastCellEvaluationResult *lang.Value
+
+	parserError      *error
+	interpreterError *error
 }
 
 func NewCell(
@@ -217,17 +221,19 @@ func (c *Cell) Update(
 
 func (c *Cell) evaluateCell() {
 	parser := lang.NewParser(c.getTextLinesLexemes())
-	expression, err := parser.Parse()
+	expression, parseErr := parser.Parse()
 	// TODO: errors should go in the cell somewhere, not on the console
-	if err != nil {
-		fmt.Printf("%+v\n", err)
+	if parseErr != nil {
+		fmt.Printf("%+v\n", parseErr)
+		c.parserError = &parseErr
 		return
 	}
 
 	interpreter := lang.NewInterpreter()
-	value, err := interpreter.Interpret(expression)
-	if err != nil {
-		fmt.Printf("%+v\n", err)
+	value, interpretErr := interpreter.Interpret(expression)
+	if interpretErr != nil {
+		fmt.Printf("%+v\n", interpretErr)
+		c.interpreterError = &interpretErr
 		return
 	}
 
